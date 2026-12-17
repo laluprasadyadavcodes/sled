@@ -25,17 +25,17 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 | T0.4 Test tools | done | Claude | 2026-12-17 |
 | T0.5 Connect Vercel (Owner) | done | Owner and Claude | 2026-12-17: live at sled-wheat.vercel.app |
 | T1.1 Supabase clients | done | Claude | 2026-12-17 |
-| T1.2 Database migration | blocked | Claude | 2026-12-17: SQL saved, the owner runs it in the SQL editor |
+| T1.2 Database migration | done | Claude | 2026-12-17: run in the SQL editor, D1 to D6 pass |
 | T1.3 GitHub login settings (Owner) | todo | | |
 | T1.4 Login and protected pages | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
-| T2.1 Campaigns | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
+| T2.1 Campaigns | done | Claude | 2026-12-17: tested with the local test account |
 | T2.2 Refs | done | Claude | 2026-12-17 |
-| T2.3 New post | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
-| T2.4 Posted and delete | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
-| T3.1 Tracking endpoints | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
-| T3.2 Tracking script | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
+| T2.3 New post | done | Claude | 2026-12-17: tested with the local test account |
+| T2.4 Posted and delete | done | Claude | 2026-12-17: tested with the local test account |
+| T3.1 Tracking endpoints | done | Claude | 2026-12-17: tested with the local test account |
+| T3.2 Tracking script | done | Claude | 2026-12-17: tested with the local test account |
 | T3.3 Setup page | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
-| T3.4 Demo site | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
+| T3.4 Demo site | done | Claude | 2026-12-17: tested with the local test account |
 | T4.1 Dashboard table | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
 | T4.2 Posts in a place | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
 | T4.3 Empty and error states | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
@@ -50,16 +50,16 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 | T6.4 Decide the direction (Owner) | todo | | |
 | T7.1 Still Sky page | todo | | |
 | T7.2 Missing page parts (Owner and agent) | todo | | |
-| T7.3 Motion test (Owner and agent) | todo | | |
-| T7.4 Rough full scroll (Owner and agent) | todo | | |
+| T7.3 Motion test (Owner and agent) | done | Claude | 2026-12-17: Blender scene, owner to review |
+| T7.4 Rough full scroll (Owner and agent) | done | Claude | 2026-12-17: Blender scene, owner to review |
 | T7.5 Final render (Owner and agent) | todo | | |
-| T7.6 Scroll build | todo | | |
+| T7.6 Scroll build | done | Claude | 2026-12-17: Blender scene, owner to review |
 | T8.1 Rate limiting | todo | | |
 | T8.2 Privacy and help (Owner and agent) | todo | | |
 | T8.3 Alerts, backups, terms | todo | | |
 | T8.4 Public launch (Owner) | todo | | |
 
-**Next up:** the owner runs the migration (T1.2) and turns on GitHub login (T1.3). Then run `npm run test:db`, `npm run test:api` and `npm run test:e2e`, and deploy (T5.2).
+**Next up:** the owner tries the whole flow locally (README, "Try the whole thing") and reviews the 3D landing page. Then turn on GitHub login (T1.3) and deploy (T5.2).
 
 ## Open questions
 
@@ -77,6 +77,10 @@ Newest first. The newest decision wins over older text in other files.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-17 | The landing hero is a 3D scene built in Blender (`design/thread3d.py`), rendered as frames and played on a canvas tied to scroll. Replaces the three.js plan | Owner wants real 3D, made in Blender. Frames keep the lighting and shadows that a browser cannot match |
+| 2026-12-17 | A local-only "Use the test account" button on the login page | The owner could not test anything while GitHub login was off. It refuses to run in production |
+| 2026-12-17 | No "(след), Russian for a trace" line anywhere on the site. The top bar shows the wordmark only | Owner: product sites do not explain their name |
+| 2026-12-17 | The landing hero is real-time 3D (three.js) instead of the flat still or Blender frames | Owner wants real 3D. Blender is not on this computer. The still stays as the fallback |
 | 2026-12-17 | The repo is public and named `sled`, not `sled-app` | Owner's request. The old `Sled` repo is no longer on the account, so the name was free |
 | 2026-12-17 | Build in a new folder `~/Downloads/sled` and a new GitHub repo `sled-app` | Owner's choice. The old Cloudflare build stays untouched in `~/Downloads/tracker` and the old `Sled` repo, and GitHub treats `sled` and `Sled` as the same name |
 | 2026-12-17 | Deleting a link hides it and keeps its ref reserved | The old link is still on the web, and reusing the ref would credit the wrong post |
@@ -105,6 +109,15 @@ Newest first. Copy the template.
 **Next agent should know:** traps, shortcuts, unfinished edges
 **Next task:** T0.0
 ```
+
+### 2026-12-17 19:30 | Landing 3D, migration, local test login | Claude | done
+
+**Did:** Installed Blender 5.3.1. Wrote `design/thread3d.py`: 408 threads (140 vermilion, 40 saffron, 18 white, 210 navy) twist into a cord that handwrites "sled", unravel, and the 25 survivors wind into four coils with 14, 6, 3 and 2 turns. Rendered 144 frames for desktop (1600x1000) and for phones (720x1280) with EEVEE. The landing page (`app/thread-scene.tsx`) writes the word on load in 2.4 seconds, then scroll scrubs the frames. All text is HTML over the canvas. Coil labels count up as the turns land. Ran the migration in the Supabase SQL editor. Added "Use the test account" (local only) to the login page. Fixed the `Date.now()` prerender error on `/app` and `/app/c/[id]` with `await io()` before `getClaims()`. Removed the unused `three` package and the old still.
+**Tests:** `npm run test:db` all D checks pass. `npm run test:api` all I checks pass. By hand in the browser: test login, create a campaign pointing at the demo site, make an r/webdev link, visit it from the demo site, fake signup: the dashboard shows 1 post, 1 visit, 1 signup. `npm test` 40 passed. `E2E_PORT=3000 npm run test:e2e` 7 passed, including a new test that the 3D scene draws and follows scroll (fixed a race in `newPost`: it read the previous link before the new one appeared). `next build` passes. Typecheck and lint clean.
+**Decisions:** Frames, not real-time 3D: the soft shadows and twisted threads come from Blender. Background is tuned so the render matches `#B9D8EA` exactly, so the canvas meets the page with no edge. Reduced motion shows one still per part, no animation.
+**Problems:** Node 20 is too old for supabase-js scripts. Use Node 24 from Homebrew (`/opt/homebrew/opt/node@24/bin`). Next.js allows one `next dev` per folder, so `E2E_PORT=3000` runs the browser tests against a server that is already running.
+**Next agent should know:** To change the art, edit `PLACES` or the camera `KEYS` in `design/thread3d.py`, render again (README), and copy frames to `public/art/`. `scene.json` beside the frames holds where each coil lands in the last frame, for the labels.
+
 
 ### 2026-12-17 18:44 | T1.2 to T5.1 built ahead of the database | Claude | blocked
 

@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sled
 
-## Getting Started
+One link for each post. Sled counts the visits and signups that each place (r/webdev, a Discord server, X…) brings to your project.
 
-First, run the development server:
+## Try the whole thing on your computer
+
+You need Node 24 (`brew install node@24`). Every command runs in this folder.
 
 ```bash
+export PATH=/opt/homebrew/opt/node@24/bin:$PATH
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. **Landing page.** Open http://localhost:3000. The cord writes "sled" by itself. Scroll: it unravels, and 25 threads wind into four coils, one turn per signup.
+2. **Log in.** Click *Log in*, then **Use the test account**. This button exists only on your computer and skips GitHub.
+3. **Make a campaign.** *Create your first campaign*. Name: anything. Project address: `http://localhost:4000` (the demo site in step 5).
+4. **Make a link.** Type `r/webdev` and press Enter. You get `http://localhost:4000/?ref=webdev-1`, already copied.
+5. **Start the demo site.** It plays the part of your product. Copy the campaign ID from the address bar (`/app/c/<this part>`), then in a second terminal:
+   ```bash
+   DEMO_CAMPAIGN=<campaign id> npm run demo
+   ```
+6. **Be a visitor.** Open your link `http://localhost:4000/?ref=webdev-1` and press *Sign up (fake)*. It says "Sled counted it."
+7. **See it.** Back on the campaign page, r/webdev shows 1 post, 1 visit and 1 signup. Make more links (try `X`, `Discord`), visit them from a private window, and watch the table sort itself by signups.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+GitHub login is for the live site. To switch it on, see T1.3 in `docs/phases.md`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Automated checks
 
-## Learn More
+| What | Command |
+|---|---|
+| Unit tests | `npm test` |
+| Database security (D1–D6) | `npm run test:db` |
+| Tracking endpoints (I1–I9), needs `npm run dev` running | `npm run test:api` |
+| Browser tests, against the running dev server | `E2E_PORT=3000 npm run test:e2e` |
+| Types and lint | `npm run typecheck` and `npm run lint` |
 
-To learn more about Next.js, take a look at the following resources:
+## The 3D scene
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`design/thread3d.py` builds the scene in Blender: 408 threads, one per visitor, twisted into a cord. The page plays the rendered frames on a canvas tied to scroll. To change it, edit the script, then render again (about 25 minutes for each set on an M1):
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+B=/Applications/Blender.app/Contents/MacOS/Blender
+$B -b -P design/thread3d.py -- --out design/frames/desktop --size 1600x1000 --frames 144
+$B -b -P design/thread3d.py -- --out design/frames/mobile --size 720x1280 --frames 144 --layout mobile
+cp design/frames/desktop/* public/art/desktop/ && cp design/frames/mobile/* public/art/mobile/
+```
 
-## Deploy on Vercel
+Quick look at one moment (0 = start, 1 = end): add `--still 0.5 --samples 8` and a smaller `--size`. Add `--blend design/thread.blend` to save the scene and open it in Blender.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The numbers in the scene (visits and signups for each place) are in `PLACES` at the top of the script. If they change, render again so the art stays true.

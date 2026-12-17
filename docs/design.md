@@ -76,7 +76,7 @@ One scene, 1280 by 2900 at desktop size. Positions below are in pixels from the 
 
 | Moment | Copy | Position |
 |---|---|---|
-| Top bar | **sled** (след), Russian for a trace. Links: How it works, Pricing, Log in, Start free | 48px sides, 32 top |
+| Top bar | **sled** wordmark only (the name's meaning is not explained on the site). Links: Log in, Start free | 48px sides, 32 top |
 | The cord writes "sled" | (artwork) | Top 60 to 620 |
 | Headline | Every click leaves a thread. | 48, 672 |
 | Intro | Sled follows each signup back to the exact post it came from. | Under the headline, 390 wide |
@@ -107,7 +107,7 @@ One scene, 1280 by 2900 at desktop size. Positions below are in pixels from the 
 
 ## Motion
 
-Not built yet. This is the plan.
+Built in Blender (`design/thread3d.py`), played as frames on a canvas tied to scroll (`app/thread-scene.tsx`). No GSAP: the page maps scroll to a frame number itself.
 
 1. **Load, about 2.5 seconds.** The cord enters from the left and writes "sled" in one stroke. Headline, text and button are readable from the first moment.
 2. **Scroll, 0 to 45%.** The cord runs down and unravels. Threads end one after another.

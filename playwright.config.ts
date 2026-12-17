@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
-const port = 3100;
+// Set E2E_PORT to test against a dev server that is already running (for example 3000).
+const port = Number(process.env.E2E_PORT ?? 3100);
 
 // Tests that sign in need the Supabase keys from .env.local.
 process.loadEnvFile?.(".env.local");
