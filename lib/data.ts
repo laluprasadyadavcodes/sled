@@ -1,6 +1,7 @@
 // Reads for the signed-in user. Row Level Security limits every query
 // to the user's own rows, so another user's campaign reads as "not found".
 import "server-only";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validate";
@@ -19,6 +20,9 @@ export type LinkRow = {
 
 /** A server client for a signed-in user. Sends others to the login page. */
 export async function requireUser() {
+  // getClaims() checks the token's expiry with Date.now(). io() tells Next.js
+  // this runs per request, not in the prerendered shell.
+  await io();
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) redirect("/login");

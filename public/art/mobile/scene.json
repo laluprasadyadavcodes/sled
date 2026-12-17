@@ -1,0 +1,51 @@
+{
+ "frames": 144,
+ "size": [
+  720,
+  1280
+ ],
+ "timing": {
+  "word": 0.22,
+  "rope": 0.62,
+  "coil": 0.72,
+  "done": 0.92
+ },
+ "coils": [
+  {
+   "place": "r/webdev",
+   "visits": 140,
+   "signups": 14,
+   "x": 0.3139,
+   "y": 0.4378,
+   "cx": 0.3201,
+   "cy": 0.3749
+  },
+  {
+   "place": "Discord server A",
+   "visits": 40,
+   "signups": 6,
+   "x": 0.6955,
+   "y": 0.397,
+   "cx": 0.6918,
+   "cy": 0.362
+  },
+  {
+   "place": "WhatsApp group",
+   "visits": 18,
+   "signups": 3,
+   "x": 0.4476,
+   "y": 0.6004,
+   "cx": 0.4484,
+   "cy": 0.5693
+  },
+  {
+   "place": "X",
+   "visits": 210,
+   "signups": 2,
+   "x": 0.614,
+   "y": 0.6296,
+   "cx": 0.6125,
+   "cy": 0.6017
+  }
+ ]
+}

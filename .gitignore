@@ -47,3 +47,6 @@ next-env.d.ts
 
 # playwright test login
 /e2e/.auth/
+
+# Blender render output (the copies in public/art are what ships)
+/design/frames/

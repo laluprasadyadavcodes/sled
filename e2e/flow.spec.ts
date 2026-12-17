@@ -4,7 +4,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { STATE } from "./global-setup";
 
 const DEMO_PORT = 4100;
-const SLED = "http://localhost:3100";
+const SLED = `http://localhost:${process.env.E2E_PORT ?? 3100}`;
 
 test.describe.configure({ mode: "serial" });
 
@@ -21,10 +21,13 @@ test.describe("signed in", () => {
   test.afterAll(() => demo?.kill());
 
   async function newPost(page: Page, place: string) {
+    const link = page.getByTestId("new-link");
+    const before = (await link.count()) ? ((await link.textContent()) ?? "").trim() : "";
     await page.getByPlaceholder(/Where are you posting/).fill(place);
     await page.getByRole("button", { name: "Make link" }).click();
-    const link = page.getByTestId("new-link");
+    // Wait for the new link, not the one from the previous post.
     await expect(link).toContainText("ref=");
+    await expect(link).not.toHaveText(before);
     return (await link.textContent())!.trim();
   }
 
