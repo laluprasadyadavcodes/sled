@@ -6,14 +6,15 @@
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { parseBeacon } from "@/lib/ingest";
+import { SLED_CAMPAIGN_ID } from "@/lib/self-tracking";
+import { recordSignup } from "@/lib/signups";
 import { checkCredentials, type CredentialErrors } from "@/lib/validate";
 
 export type Mode = "login" | "signup";
 export type LoginFormState = {
   errors?: CredentialErrors & { form?: string };
   email?: string;
-  /** Set after a signup: the form tells Sled's tracking script, then goes to /app. */
-  signedUp?: boolean;
 };
 
 export async function logIn(_prev: LoginFormState, form: FormData): Promise<LoginFormState> {
@@ -32,6 +33,7 @@ async function submit(mode: Mode, form: FormData): Promise<LoginFormState> {
   if (mode === "signup") {
     const failure = await createConfirmedUser(checked.value.email, checked.value.password);
     if (failure) return { errors: { form: failure }, email };
+    await countOwnSignup(form);
   }
 
   const supabase = await createClient();
@@ -44,8 +46,28 @@ async function submit(mode: Mode, form: FormData): Promise<LoginFormState> {
         : "Couldn't log you in just now. Try again in a minute.";
     return { errors: { form: message }, email };
   }
-  if (mode === "signup") return { signedUp: true };
   redirect("/app");
+}
+
+/**
+ * Counts this signup for the Sled link the person arrived through. Done here on
+ * the server, because the page leaves for /app as soon as they are logged in.
+ * The form sends what sled.js saved in the browser. Never blocks the signup.
+ */
+async function countOwnSignup(form: FormData) {
+  const beacon = parseBeacon(
+    JSON.stringify({
+      campaign: SLED_CAMPAIGN_ID,
+      ref: form.get("sled_ref"),
+      visitor: form.get("sled_visitor"),
+    }),
+  );
+  if (!beacon) return;
+  try {
+    await recordSignup(beacon);
+  } catch {
+    // Counting must never stop someone from signing up.
+  }
 }
 
 /** Returns an error message for the person, or null when the account was made. */
