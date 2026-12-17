@@ -106,6 +106,12 @@ Newest first. Copy the template.
 **Next task:** T0.0
 ```
 
+### 2026-12-17 18:55 | Vercel cleanup | Claude | done
+
+**Did:** Deleted the extra Vercel projects `sled-nic` and `sled-nicq` at the owner's request. Only `sled` (sled-wheat.vercel.app) remains, so each push builds once.
+**Tests:** The Vercel project list shows only `sled`. `https://sled-wheat.vercel.app/` still returns 200.
+**Next task:** T1.1
+
 ### 2026-12-17 18:40 | T0.5 Connect Vercel | Owner and Claude | done
 
 **Did:** The owner imported the `sled` repo into Vercel (project `sled`, Next.js preset) and added `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` (secret marked sensitive), for Production and Preview. Clicking Deploy in the dashboard asked for an email code that never arrived, so Claude pushed an empty commit and the Git connection built it.
