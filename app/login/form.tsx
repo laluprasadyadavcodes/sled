@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect } from "react";
 import { MIN_PASSWORD } from "@/lib/validate";
 import { logIn, signUp, type LoginFormState, type Mode } from "./actions";
 
@@ -26,6 +27,12 @@ const COPY = {
   },
 } as const;
 
+declare global {
+  interface Window {
+    sled?: { signup(): Promise<unknown> };
+  }
+}
+
 /** The whole log-in or sign-up screen: wordmark and form, centred. */
 export function AuthScreen({ mode }: { mode: Mode }) {
   return (
@@ -45,6 +52,16 @@ function LoginForm({ mode }: { mode: Mode }) {
   );
   const errors = state.errors ?? {};
   const copy = COPY[mode];
+  const router = useRouter();
+  const signedUp = !!state.signedUp;
+
+  // Count the signup before leaving. If an ad blocker stopped sled.js, just go on.
+  useEffect(() => {
+    if (!signedUp) return;
+    const go = () => router.replace("/app");
+    if (window.sled) window.sled.signup().finally(go);
+    else go();
+  }, [signedUp, router]);
 
   return (
     <div className="panel flex flex-col gap-6 p-8">
@@ -94,8 +111,8 @@ function LoginForm({ mode }: { mode: Mode }) {
             {errors.form}
           </p>
         )}
-        <button type="submit" className="btn self-start" disabled={pending}>
-          {pending ? copy.busy : copy.button}
+        <button type="submit" className="btn self-start" disabled={pending || signedUp}>
+          {pending || signedUp ? copy.busy : copy.button}
         </button>
       </form>
       <p className="text-[16px]">

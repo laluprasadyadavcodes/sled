@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Rethink_Sans } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 
 const rethink = Rethink_Sans({
@@ -18,6 +19,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${rethink.variable} antialiased`}>
       <body className="min-h-dvh bg-sky font-sans text-ink">{children}</body>
+      {/* Sled tracks its own signups. Same origin as the API, so it also works in local dev. */}
+      <Script src="/sled.js" data-campaign="53ef32c4-5321-4a83-ab4e-e6d77adf0bf1" />
     </html>
   );
 }
