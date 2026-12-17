@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { SLED_CAMPAIGN_ID } from "@/lib/self-tracking";
 import { MIN_PASSWORD } from "@/lib/validate";
 import { logIn, signUp, type LoginFormState, type Mode } from "./actions";
 
@@ -27,12 +27,6 @@ const COPY = {
   },
 } as const;
 
-declare global {
-  interface Window {
-    sled?: { signup(): Promise<unknown> };
-  }
-}
-
 /** The whole log-in or sign-up screen: wordmark and form, centred. */
 export function AuthScreen({ mode }: { mode: Mode }) {
   return (
@@ -52,21 +46,18 @@ function LoginForm({ mode }: { mode: Mode }) {
   );
   const errors = state.errors ?? {};
   const copy = COPY[mode];
-  const router = useRouter();
-  const signedUp = !!state.signedUp;
-
-  // Count the signup before leaving. If an ad blocker stopped sled.js, just go on.
-  useEffect(() => {
-    if (!signedUp) return;
-    const go = () => router.replace("/app");
-    if (window.sled) window.sled.signup().finally(go);
-    else go();
-  }, [signedUp, router]);
+  const tracking = useSledTracking(mode);
 
   return (
     <div className="panel flex flex-col gap-6 p-8">
       <h1 className="text-[46px] font-semibold leading-none tracking-[-0.04em]">{copy.title}</h1>
       <form action={action} className="flex flex-col gap-5" noValidate>
+        {tracking && (
+          <>
+            <input type="hidden" name="sled_visitor" value={tracking.visitor} />
+            <input type="hidden" name="sled_ref" value={tracking.ref} />
+          </>
+        )}
         <label className="flex flex-col gap-2">
           <span className="font-semibold">Email</span>
           <input
@@ -111,8 +102,8 @@ function LoginForm({ mode }: { mode: Mode }) {
             {errors.form}
           </p>
         )}
-        <button type="submit" className="btn self-start" disabled={pending || signedUp}>
-          {pending || signedUp ? copy.busy : copy.button}
+        <button type="submit" className="btn self-start" disabled={pending}>
+          {pending ? copy.busy : copy.button}
         </button>
       </form>
       <p className="text-[16px]">
@@ -123,4 +114,33 @@ function LoginForm({ mode }: { mode: Mode }) {
       </p>
     </div>
   );
+}
+
+/**
+ * On the signup page: the visitor ID and link that sled.js saved when this
+ * person arrived from a Sled link, so the server can count the signup.
+ */
+function useSledTracking(mode: Mode) {
+  const [tracking, setTracking] = useState<{ visitor: string; ref: string } | null>(null);
+  useEffect(() => {
+    if (mode !== "signup") return;
+    const read = () => {
+      try {
+        const visitor = localStorage.getItem("sled_visitor");
+        const ref = localStorage.getItem(`sled_ref_${SLED_CAMPAIGN_ID}`);
+        if (visitor && ref) setTracking({ visitor, ref });
+        return !!(visitor && ref);
+      } catch {
+        return true; // storage blocked: nothing to read
+      }
+    };
+    if (read()) return;
+    // sled.js saves the link a moment after the page opens. Look for 10 seconds.
+    let tries = 0;
+    const timer = setInterval(() => {
+      if (read() || ++tries >= 20) clearInterval(timer);
+    }, 500);
+    return () => clearInterval(timer);
+  }, [mode]);
+  return tracking;
 }
