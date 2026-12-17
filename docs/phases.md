@@ -26,7 +26,7 @@ If time runs short, cut the styling, then cut login and use a single fixed user 
 |---|---|---|---|
 | **T1.1** Add the Supabase clients, `proxy.ts` and the secret-key client, from current official docs | Agent | T0.3 | A server page can read the session. The secret key is not in the browser code (S1) |
 | **T1.2** Run the migration from `architecture.md` on the real project | Agent | T1.1 | D1 to D6 pass |
-| **T1.3** Turn on GitHub login. The agent writes the steps: create the GitHub OAuth app, paste the callback address, add redirect addresses for local and live | Owner | T1.1 | GitHub is enabled in Supabase |
+| **T1.3** ~~Turn on GitHub login~~ Replaced by email and password (2026-12-17), which needs no owner setup | Owner | T1.1 | GitHub is enabled in Supabase |
 | **T1.4** Build login, logout and the callback. Protect everything under `/app` | Agent | T1.2, T1.3 | A1 to A3 pass |
 
 ## Phase 2: Campaigns and links
