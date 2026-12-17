@@ -20,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${rethink.variable} antialiased`}>
       <body className="min-h-dvh bg-sky font-sans text-ink">{children}</body>
       {/* Sled tracks its own signups. Same origin as the API, so it also works in local dev. */}
-      <Script src="/sled.js" data-campaign="53ef32c4-5321-4a83-ab4e-e6d77adf0bf1" />
+      <Script src="/sled.js" data-campaign="2bad97c9-b59e-4762-b2e6-d63195374640" />
     </html>
   );
 }
