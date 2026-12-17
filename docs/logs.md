@@ -29,7 +29,7 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 | T1.3 GitHub login settings (Owner) | todo | | |
 | T1.4 Login and protected pages | todo | | |
 | T2.1 Campaigns | todo | | |
-| T2.2 Refs | todo | | |
+| T2.2 Refs | done | Claude | 2026-12-17 |
 | T2.3 New post | todo | | |
 | T2.4 Posted and delete | todo | | |
 | T3.1 Tracking endpoints | todo | | |
@@ -59,7 +59,7 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 | T8.3 Alerts, backups, terms | todo | | |
 | T8.4 Public launch (Owner) | todo | | |
 
-**Next up:** T0.1 (Owner). T6.1 can also start today.
+**Next up:** T0.1 (Owner: create the `sled-app` repo) and T0.3 (Owner: Supabase project and keys). T6.1 can also start today.
 
 ## Open questions
 
@@ -104,6 +104,17 @@ Newest first. Copy the template.
 **Next agent should know:** traps, shortcuts, unfinished edges
 **Next task:** T0.0
 ```
+
+### 2026-12-17 17:30 | T2.2 Refs | Claude | done
+
+**Did:** Wrote `lib/refs.ts`: `refBase` (place to base), `nextRef` (next number, counting deleted links), `addRefToUrl` (uses the `URL` class), and `createRef` (retries up to five times when a ref is already taken). Added 12 tests.
+**Files:** `lib/refs.ts`, `lib/refs.test.ts`. Removed `lib/smoke.test.ts` from T0.4, since real tests now cover Vitest.
+**Commands:** `npm test`
+**Tests:** `npm test` 12 passed, including R1 to R6. `npm run test:e2e` 1 passed. `npm run typecheck` and `npm run lint` no errors.
+**Decisions:** `createRef` takes an `insert(ref)` function that returns `"ok"` or `"taken"`, so it does not depend on Supabase. T2.3 must pass one that maps the database's unique-violation error (Postgres code `23505`) to `"taken"`.
+**Problems:** R6 is tested against an in-memory stand-in for the `unique (campaign_id, ref)` rule, not a real database. Check it again against Supabase in T2.3.
+**Next agent should know:** Following the documented rule exactly, accented letters are dropped, not converted: `Ünïcode  & friends!` becomes `n-code-friends-1`. It passes R3. If the owner wants `unicode-friends-1`, add `.normalize("NFKD")` and strip accents first, and update `architecture.md`.
+**Next task:** T0.3 (Owner). Nothing else for an agent is ready until it is done.
 
 ### 2026-12-17 17:20 | T0.4 Test tools | Claude | done
 
