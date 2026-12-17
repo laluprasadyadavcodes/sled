@@ -22,7 +22,7 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 | T0.1 Create accounts (Owner) | doing | Owner | 2026-12-17: accounts exist, repo `sled-app` still to create |
 | T0.2 Create the app | blocked | Claude | 2026-12-17: built and committed locally, push waits for the `sled-app` repo |
 | T0.3 Supabase project and keys (Owner) | todo | | |
-| T0.4 Test tools | todo | | |
+| T0.4 Test tools | done | Claude | 2026-12-17 |
 | T0.5 Connect Vercel (Owner) | todo | | |
 | T1.1 Supabase clients | todo | | |
 | T1.2 Database migration | todo | | |
@@ -104,6 +104,18 @@ Newest first. Copy the template.
 **Next agent should know:** traps, shortcuts, unfinished edges
 **Next task:** T0.0
 ```
+
+### 2026-12-17 17:20 | T0.4 Test tools | Claude | done
+
+**Did:** Added Vitest and Playwright, the `test`, `test:e2e` and `typecheck` scripts (`lint` came with the app), and one simple passing test for each tool.
+**Files:** `package.json`, `package-lock.json`, `vitest.config.mts`, `playwright.config.ts`, `e2e/home.spec.ts`, `lib/smoke.test.ts`, `.gitignore`
+**Commands:** `npm test`, `npm run test:e2e`, `npm run typecheck`, `npm run lint`
+**Tests:** `npm test` 1 passed. `npm run test:e2e` 1 passed (home page returns 200 and shows a heading). `npm run typecheck` no errors. `npm run lint` no errors.
+**Dependencies added:** `vitest` 4.1.12 (unit tests), `@playwright/test` 1.66.0 (browser tests). No React Testing Library or jsdom yet: nothing needs them, add them with the first component test.
+**Decisions:** Vitest 4, not 5, because Vitest 5 needs Node 22.12 or newer and this computer has Node 20.18.3. Playwright uses the installed Google Chrome (`channel: "chrome"`), so no browser download was needed. Playwright starts its own dev server on port 3100. The `@` alias is set in `vitest.config.mts` by hand, so `vite-tsconfig-paths` was not needed.
+**Problems:** `npm install` warns that ESLint 10 parts want Node 20.19 or newer. Everything ran anyway. Open: the owner should move to Node 24 (Node 20 support has ended). After that, Vitest 5 can be used.
+**Next agent should know:** `npm test` runs once and exits (`vitest run`). Use `npx vitest` to watch.
+**Next task:** T2.2 (T0.3 waits for the owner)
 
 ### 2026-12-17 17:10 | T0.2 Create the app | Claude | blocked
 
