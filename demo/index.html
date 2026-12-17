@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo app (for testing Sled)</title>
+<script defer src="__SLED_URL__/sled.js" data-campaign="__CAMPAIGN__"></script>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 520px; margin: 64px auto; padding: 0 20px; }
+  button { font-size: 18px; padding: 12px 22px; border-radius: 999px; border: 0; background: #222; color: #fff; cursor: pointer; }
+  #status { margin-top: 16px; }
+</style>
+</head>
+<body>
+  <h1>Demo app</h1>
+  <p>A fake product site on a different address from Sled. It has the Sled script, and a fake signup button.</p>
+  <button id="signup" type="button">Sign up (fake)</button>
+  <p id="status" role="status"></p>
+  <script>
+    document.getElementById('signup').addEventListener('click', async function () {
+      var status = document.getElementById('status');
+      status.textContent = 'Signing up…';
+      var res = window.sled ? await window.sled.signup() : { ok: false };
+      status.textContent = res.ok ? 'Signed up. Sled counted it.' : 'Signed up. Sled did not count it (no valid link).';
+    });
+  </script>
+</body>
+</html>

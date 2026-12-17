@@ -9,7 +9,10 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "demo": "node demo/server.mjs",
+    "test:db": "node --env-file=.env.local scripts/test-db.mjs",
+    "test:api": "node --env-file=.env.local scripts/test-api.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

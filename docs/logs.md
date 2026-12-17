@@ -25,23 +25,23 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 | T0.4 Test tools | done | Claude | 2026-12-17 |
 | T0.5 Connect Vercel (Owner) | done | Owner and Claude | 2026-12-17: live at sled-wheat.vercel.app |
 | T1.1 Supabase clients | done | Claude | 2026-12-17 |
-| T1.2 Database migration | todo | | |
+| T1.2 Database migration | blocked | Claude | 2026-12-17: SQL saved, the owner runs it in the SQL editor |
 | T1.3 GitHub login settings (Owner) | todo | | |
-| T1.4 Login and protected pages | todo | | |
-| T2.1 Campaigns | todo | | |
+| T1.4 Login and protected pages | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
+| T2.1 Campaigns | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
 | T2.2 Refs | done | Claude | 2026-12-17 |
-| T2.3 New post | todo | | |
-| T2.4 Posted and delete | todo | | |
-| T3.1 Tracking endpoints | todo | | |
-| T3.2 Tracking script | todo | | |
-| T3.3 Setup page | todo | | |
-| T3.4 Demo site | todo | | |
-| T4.1 Dashboard table | todo | | |
-| T4.2 Posts in a place | todo | | |
-| T4.3 Empty and error states | todo | | |
-| T4.4 Dashboard look | todo | | |
+| T2.3 New post | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
+| T2.4 Posted and delete | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
+| T3.1 Tracking endpoints | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
+| T3.2 Tracking script | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
+| T3.3 Setup page | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
+| T3.4 Demo site | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
+| T4.1 Dashboard table | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
+| T4.2 Posts in a place | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
+| T4.3 Empty and error states | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
+| T4.4 Dashboard look | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
 | T4.5 Dashboard review (Owner) | todo | | |
-| T5.1 Simple landing page | todo | | |
+| T5.1 Simple landing page | done | Claude | 2026-12-17: checked at 1280 and 375 wide |
 | T5.2 Deploy and live check | todo | | |
 | T5.3 Two real links (Owner) | todo | | |
 | T6.1 Ask 15 developers (Owner) | todo | | |
@@ -59,7 +59,7 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 | T8.3 Alerts, backups, terms | todo | | |
 | T8.4 Public launch (Owner) | todo | | |
 
-**Next up:** T1.2 (agent). T1.3 (owner) can run alongside. T6.1 can also start today.
+**Next up:** the owner runs the migration (T1.2) and turns on GitHub login (T1.3). Then run `npm run test:db`, `npm run test:api` and `npm run test:e2e`, and deploy (T5.2).
 
 ## Open questions
 
@@ -105,6 +105,17 @@ Newest first. Copy the template.
 **Next agent should know:** traps, shortcuts, unfinished edges
 **Next task:** T0.0
 ```
+
+### 2026-12-17 18:44 | T1.2 to T5.1 built ahead of the database | Claude | blocked
+
+**Did:** The owner asked for every phase up to a live link that can be shared on Discord, stopping only for important things. The database does not exist yet and GitHub login is off, so I built everything that does not need them and wrote the tests that do. T1.2: saved the migration from `architecture.md` unchanged as `supabase/migrations/20261217000000_init.sql`. T1.4: login page, GitHub button, `/auth/callback`, `/auth/signout` (POST only), and `proxy.ts` now sends signed-out visitors from `/app` to `/login`. T2: create and list campaigns, New post box (type or pick a place, Enter, link copied), Copy, "I posted it", delete a link (hidden only), delete a campaign (type its name). T3: `/api/visit` and `/api/signup` with shared checks in `lib/ingest.ts`, `public/sled.js` copied unchanged from `architecture.md`, setup page with copy buttons and the known limits, demo site in `demo/`. T4: table from `place_stats` sorted by signups then visits, coils in thread colours, posts per place, empty, waiting, no-signups, not-found and error states. T5.1: landing page from the approved "Thread, sky" artboard, text in HTML over the still.
+**Files:** `app/` (pages above), `components/copy-button.tsx`, `lib/data.ts`, `lib/validate.ts`, `lib/places.ts`, `lib/ingest.ts` and their tests, `public/sled.js`, `public/art/`, `design/thread-sky.jpg`, `demo/`, `scripts/test-db.mjs`, `scripts/test-api.mjs`, `e2e/flow.spec.ts`, `e2e/global-setup.ts`, `e2e/global-teardown.ts`, `playwright.config.ts`, `eslint.config.mjs`, `package.json`
+**Commands:** Node 24 first: `export PATH="/opt/homebrew/opt/node@24/bin:$PATH"`. New scripts: `npm run test:db` (D1 to D6), `npm run test:api` (I1 to I9, needs `npm run dev` running), `DEMO_CAMPAIGN=<id> npm run demo` (demo site on port 4000). `npx next typegen` before `npm run typecheck` on a fresh checkout.
+**Tests:** `npm test` 40 passed (refs, campaign and place checks, B2, B3, I4 body checks). `npm run typecheck` and `npm run lint` no errors. `npm run build` passed. Landing page seen in the browser at 1280 and 375 wide, no sideways scrolling. **Not run yet:** D1 to D6, I1 to I9, the signed-in browser flow (C1, C2, L1 to L6, S3, E1), A2 and A3 by hand. They need the tables and GitHub login.
+**Decisions:** Landing page: removed the Pricing and How it works links (no pages yet), and used the true ending line "r/webdev brought the most signups. X brought the fewest." from `design.md` instead of advice (Q4). The landing artwork is the approved still, copied from the owner's design canvas into `design/thread-sky.jpg`, with WebP copies of 165 KB (desktop) and 62 KB (phone). The phone layout puts text above and below the full still; the tall phone render in `design.md` does not exist yet. Login redirects use the address the browser is on, so local and live both work without `NEXT_PUBLIC_APP_URL`. Browser tests sign in with a throwaway email user made with the secret key, because GitHub login cannot be automated; each run deletes it. Tests run against the one real Supabase project, which has no real users yet. Make a separate test project before launch (`testing.md` rule 4).
+**Problems:** Lint warned about unused `e` in `public/sled.js`; turned that rule off for that one file instead of changing the approved script.
+**Next agent should know:** The extra dashboard colours (pink, green, brown) are used but not yet approved (Q5). Rate limiting (T8.1) is not built: the endpoints are public. The `<script>` tag on the setup page uses the address the dashboard is open on.
+**Next task:** T1.2 and T1.3 (owner), then run all tests.
 
 ### 2026-12-17 18:33 | T1.1 Supabase clients | Claude | done
 
