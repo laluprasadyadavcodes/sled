@@ -1,0 +1,139 @@
+# Sled: logs
+
+The shared memory of this project. Every agent reads this first and writes here last.
+
+## Rules
+
+1. **Before you start:** take the first `todo` task whose needs are all `done` in `phases.md`. Change it to `doing` on the board, with your name and the time.
+2. **When you finish:** add an entry at the top of the Log, then update the board.
+3. **Then start the next task.** Repeat until you reach an Owner task or get blocked. If one is blocked, take another that is ready.
+4. One agent on one task. Never take a task someone else has marked `doing`. If it has had no entry for 24 hours, note that and take it over.
+5. Write what really happened. Failed tests and dead ends are useful.
+6. Never edit or delete an old entry. Correct it with a new one.
+7. **Never write keys, passwords, tokens or anyone's personal details here.**
+8. Commit the log together with the code.
+
+Status words: `todo`, `doing`, `blocked`, `done`.
+
+## Board
+
+| Task | Status | Agent | Updated |
+|---|---|---|---|
+| T0.1 Create accounts (Owner) | doing | Owner | 2026-12-17: accounts exist, repo `sled-app` still to create |
+| T0.2 Create the app | blocked | Claude | 2026-12-17: built and committed locally, push waits for the `sled-app` repo |
+| T0.3 Supabase project and keys (Owner) | todo | | |
+| T0.4 Test tools | todo | | |
+| T0.5 Connect Vercel (Owner) | todo | | |
+| T1.1 Supabase clients | todo | | |
+| T1.2 Database migration | todo | | |
+| T1.3 GitHub login settings (Owner) | todo | | |
+| T1.4 Login and protected pages | todo | | |
+| T2.1 Campaigns | todo | | |
+| T2.2 Refs | todo | | |
+| T2.3 New post | todo | | |
+| T2.4 Posted and delete | todo | | |
+| T3.1 Tracking endpoints | todo | | |
+| T3.2 Tracking script | todo | | |
+| T3.3 Setup page | todo | | |
+| T3.4 Demo site | todo | | |
+| T4.1 Dashboard table | todo | | |
+| T4.2 Posts in a place | todo | | |
+| T4.3 Empty and error states | todo | | |
+| T4.4 Dashboard look | todo | | |
+| T4.5 Dashboard review (Owner) | todo | | |
+| T5.1 Simple landing page | todo | | |
+| T5.2 Deploy and live check | todo | | |
+| T5.3 Two real links (Owner) | todo | | |
+| T6.1 Ask 15 developers (Owner) | todo | | |
+| T6.2 Help 10 launches (Owner) | todo | | |
+| T6.3 Send notes, ask for $9 (Owner) | todo | | |
+| T6.4 Decide the direction (Owner) | todo | | |
+| T7.1 Still Sky page | todo | | |
+| T7.2 Missing page parts (Owner and agent) | todo | | |
+| T7.3 Motion test (Owner and agent) | todo | | |
+| T7.4 Rough full scroll (Owner and agent) | todo | | |
+| T7.5 Final render (Owner and agent) | todo | | |
+| T7.6 Scroll build | todo | | |
+| T8.1 Rate limiting | todo | | |
+| T8.2 Privacy and help (Owner and agent) | todo | | |
+| T8.3 Alerts, backups, terms | todo | | |
+| T8.4 Public launch (Owner) | todo | | |
+
+**Next up:** T0.1 (Owner). T6.1 can also start today.
+
+## Open questions
+
+| # | Question | Who | Needed by |
+|---|---|---|---|
+| Q1 | Is this a business, a portfolio piece or an open-source project? | Owner | T6.4 |
+| Q2 | Which domain will Sled use? | Owner | T5.2 |
+| Q3 | Which 3D tool does the owner prefer for the final motion? | Owner | T7.3 |
+| Q4 | Change the landing page's last line, or build the advice feature first? | Owner | T5.2 if that line is used, else T7.1 |
+| Q5 | Are the extra thread colours for the dashboard approved? | Owner | T4.5 |
+
+## Decisions
+
+Newest first. The newest decision wins over older text in other files.
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-17 | Build in a new folder `~/Downloads/sled` and a new GitHub repo `sled-app` | Owner's choice. The old Cloudflare build stays untouched in `~/Downloads/tracker` and the old `Sled` repo, and GitHub treats `sled` and `Sled` as the same name |
+| 2026-12-17 | Deleting a link hides it and keeps its ref reserved | The old link is still on the web, and reusing the ref would credit the wrong post |
+| 2026-12-17 | A signup is credited to the visitor's last valid link, once per campaign | Simple and easy to explain |
+| 2026-12-17 | Use Supabase publishable and secret keys | The older keys are being retired |
+| 2026-12-17 | Design is "12b. Thread, sky" | Owner's choice from three colourways |
+| 2026-12-17 | No snow, sledges or arrivals board | The name means "trace", and the owner rejected the reused board |
+| 2026-12-17 | Next.js, Supabase, Vercel, TypeScript | One codebase, no server to manage |
+| 2026-12-17 | One link per post, and posts are counted from links | No extra work for the user |
+| 2026-12-17 | No time tracking | It needs manual effort and cannot be measured reliably |
+| 2026-12-17 | Main numbers: posts, visits, signups for each place | Visits alone point to the wrong place |
+
+## Log
+
+Newest first. Copy the template.
+
+```
+### YYYY-MM-DD HH:MM | T0.0 Task name | agent name | done or blocked
+
+**Did:** what was built, in one to three sentences
+**Files:** paths added or changed
+**Commands:** anything the next agent must also run
+**Tests:** test names and real results, including failures
+**Decisions:** choices made and why (also add them to the table above)
+**Problems:** what went wrong, what fixed it, what is still open
+**Next agent should know:** traps, shortcuts, unfinished edges
+**Next task:** T0.0
+```
+
+### 2026-12-17 17:10 | T0.2 Create the app | Claude | blocked
+
+**Did:** Created the Next.js app with TypeScript, Tailwind, ESLint and the App Router (no `src/` folder, import alias `@/*`). Moved the six docs into `docs/` and made an empty `design/` folder. The starter page loads.
+**Files:** everything from `create-next-app`, `docs/*.md` (moved from `~/Downloads/tracker`), `design/.gitkeep`
+**Commands:** `npx create-next-app@16.5.3 sled --ts --tailwind --eslint --app --no-src-dir --import-alias "@/*" --use-npm --no-react-compiler --no-agent-feedback --yes`
+**Versions:** Next.js 16.5.3, React 19.3.1, Tailwind 4.3.3 (through `@tailwindcss/turbopack`), TypeScript 5, ESLint 10, Node 20.18.3, npm 10.8.2
+**Tests:** `npx next dev -p 3123`, then `GET /` returned 200 with the starter page. Run by hand, no automated test yet.
+**Decisions:** Kept the folder layout from `architecture.md` (no `src/`).
+**Problems:** Not pushed, because the `sled-app` repo does not exist yet. That is the only open check, so the task is `blocked` and not `done`.
+**Next agent should know:** `create-next-app` turned on `cacheComponents` and `partialPrefetching` in `next.config.ts` by default. Read `node_modules/next/dist/docs/` before using a Next.js API, as `AGENTS.md` says. Node 20.18.3 is older than ESLint 10 and Vitest 5 want (20.19 or newer); see the T0.4 entry. The design files (`thread-sky.jpg`, `thread.py`, `path.py`) are not on this computer yet; the owner will add them to `design/`.
+**Next task:** T0.4
+
+### 2026-12-17 16:40 | Planning and design | Claude | done
+
+**Did:** Researched the problem and the market, set the MVP scope, designed the landing page and wrote these six files. No app code exists yet.
+
+**Original sketch** (`sled.excalidraw`): Sled leads to a landing page and to Create Campaign, with Name, Date and For, and platforms Discord, Reddit and others by name. A dashboard for each link shows campaign name, views and clicks, exact links, other metrics, delete individual subsets and delete the whole campaign. *Date* and *For* were left out of the MVP. The creation date is stored automatically.
+
+**Research**
+
+- A test reported in December 2026 found that Google Analytics 4 credited all 112 visits from public X posts, gave no source for about 26% of Reddit visits, and never credited Slack. About 250 to 300 volunteers took part. [Search Engine Journal](https://searchenginejournal.com/dark-traffic-test-ga4-claude-slack-vimeo/601568)
+- An earlier SparkToro test found that every visit from Discord, Slack and WhatsApp appeared as "direct". [SparkToro](https://sparktoro.com/blog/new-research-dark-social-falsely-attributes-significant-percentages-of-web-traffic-as-direct)
+- So the claim "Google Analytics does not show where traffic comes from" is only partly true. Do not use it in marketing. Say that chat apps and private communities are hard to see.
+- One founder reported that 30 Reddit visitors brought in $78 while 100 from X brought in nothing. [Indie Hackers](https://www.indiehackers.com/post/i-tracked-which-marketing-channels-actually-make-money-vs-just-send-traffic-the-results-surprised-me-37dca1db41)
+- Existing tools: Dub (strong link tool), DataFast (ties channels to revenue), Reddimon (almost the same idea, $0 a month in self-reported revenue), ScoutVibe and LaunchKit. Tagging links by hand with UTM tags is free.
+- **Main risk:** people clearly have this problem, but there is little evidence that they will pay to solve it. No solid survey of solo developers was found. Phase 6 exists to find out.
+
+**Tests:** The SQL in `architecture.md` ran in PGlite, a Postgres build, with stand-ins for Supabase login. Ownership rules, duplicate handling, totals and deletion behaved as described. The tracking script passed four cases in a simulated browser. Neither has been tested on a real Supabase project or in a real browser.
+
+**Next agent should know:** The owner is a strong designer and new to coding. Explain steps plainly. Phone layout, dashboard design and motion do not exist yet.
+
+**Next task:** T0.1
