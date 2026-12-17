@@ -23,7 +23,7 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 | T0.2 Create the app | done | Claude | 2026-12-17: pushed to `sled` |
 | T0.3 Supabase project and keys (Owner) | done | Owner | 2026-12-17 |
 | T0.4 Test tools | done | Claude | 2026-12-17 |
-| T0.5 Connect Vercel (Owner) | todo | | |
+| T0.5 Connect Vercel (Owner) | done | Owner and Claude | 2026-12-17: live at sled-wheat.vercel.app |
 | T1.1 Supabase clients | todo | | |
 | T1.2 Database migration | todo | | |
 | T1.3 GitHub login settings (Owner) | todo | | |
@@ -59,7 +59,7 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 | T8.3 Alerts, backups, terms | todo | | |
 | T8.4 Public launch (Owner) | todo | | |
 
-**Next up:** T1.1 (agent) and T0.5 (Owner: connect Vercel). T6.1 can also start today.
+**Next up:** T1.1 (agent). T6.1 can also start today.
 
 ## Open questions
 
@@ -105,6 +105,14 @@ Newest first. Copy the template.
 **Next agent should know:** traps, shortcuts, unfinished edges
 **Next task:** T0.0
 ```
+
+### 2026-12-17 18:40 | T0.5 Connect Vercel | Owner and Claude | done
+
+**Did:** The owner imported the `sled` repo into Vercel (project `sled`, Next.js preset) and added `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` (secret marked sensitive), for Production and Preview. Clicking Deploy in the dashboard asked for an email code that never arrived, so Claude pushed an empty commit and the Git connection built it.
+**Tests:** `https://sled-wheat.vercel.app/` returns 200 with the starter page.
+**Problems:** Retries during import created two extra projects, `sled-nic` and `sled-nicq`, also linked to the repo, so every push builds three times. Delete them once the owner agrees. The Vercel account email is an Apple private relay address that did not deliver the code; the owner should fix forwarding before anything else needs an email code.
+**Next agent should know:** `NEXT_PUBLIC_APP_URL` is not set on Vercel yet. Set it to `https://sled-wheat.vercel.app` before T1.4 (login redirects) or T5.2. Deploys come from pushes to `main`; no dashboard click is needed.
+**Next task:** T1.1
 
 ### 2026-12-17 18:10 | T0.3 Supabase project and keys | Owner, checked by Claude | done
 
