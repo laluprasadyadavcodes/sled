@@ -12,6 +12,8 @@ export type Mode = "login" | "signup";
 export type LoginFormState = {
   errors?: CredentialErrors & { form?: string };
   email?: string;
+  /** Set after a signup: the form tells Sled's tracking script, then goes to /app. */
+  signedUp?: boolean;
 };
 
 export async function logIn(_prev: LoginFormState, form: FormData): Promise<LoginFormState> {
@@ -42,6 +44,7 @@ async function submit(mode: Mode, form: FormData): Promise<LoginFormState> {
         : "Couldn't log you in just now. Try again in a minute.";
     return { errors: { form: message }, email };
   }
+  if (mode === "signup") return { signedUp: true };
   redirect("/app");
 }
 
