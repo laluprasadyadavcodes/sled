@@ -21,7 +21,7 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 |---|---|---|---|
 | T0.1 Create accounts (Owner) | done | Owner and Claude | 2026-12-17: public repo `sled` created by Claude at the owner's request |
 | T0.2 Create the app | done | Claude | 2026-12-17: pushed to `sled` |
-| T0.3 Supabase project and keys (Owner) | todo | | |
+| T0.3 Supabase project and keys (Owner) | done | Owner | 2026-12-17 |
 | T0.4 Test tools | done | Claude | 2026-12-17 |
 | T0.5 Connect Vercel (Owner) | todo | | |
 | T1.1 Supabase clients | todo | | |
@@ -59,7 +59,7 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 | T8.3 Alerts, backups, terms | todo | | |
 | T8.4 Public launch (Owner) | todo | | |
 
-**Next up:** T0.3 (Owner: Supabase project and keys). T6.1 can also start today.
+**Next up:** T1.1 (agent) and T0.5 (Owner: connect Vercel). T6.1 can also start today.
 
 ## Open questions
 
@@ -105,6 +105,13 @@ Newest first. Copy the template.
 **Next agent should know:** traps, shortcuts, unfinished edges
 **Next task:** T0.0
 ```
+
+### 2026-12-17 18:10 | T0.3 Supabase project and keys | Owner, checked by Claude | done
+
+**Did:** The owner created the Supabase project `Sled` and filled in `.env.local`. Claude checked the file without printing values: 4 lines, all four names set, URL and key prefixes right, no spaces or quotes. Supabase answered 200 to the publishable key (`/auth/v1/settings`) and to the secret key (`/auth/v1/admin/users`). `.env.local` is ignored by git.
+**Problems:** The first paste of the secret key was the hidden, dotted version from the dashboard. Copying with the copy button in a normal browser fixed it. The copy button may not reach the clipboard from inside the Claude browser panel.
+**Next agent should know:** Never print `.env.local`. To check it, print names and lengths only.
+**Next task:** T1.1
 
 ### 2026-12-17 17:45 | T0.1 and T0.2 push | Claude | done
 
