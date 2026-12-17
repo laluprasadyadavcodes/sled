@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkCampaign, checkPlace, isUuid } from "./validate";
+import { checkCampaign, checkCredentials, checkPlace, isUuid } from "./validate";
 
 describe("checkCampaign (C1, C2)", () => {
   it("accepts a name and https address", () => {
@@ -48,5 +48,33 @@ describe("isUuid", () => {
     expect(isUuid("3f2b8c1e-1d2a-4c3b-9e8f-0a1b2c3d4e5f")).toBe(true);
     expect(isUuid("not-a-uuid")).toBe(false);
     expect(isUuid(42)).toBe(false);
+  });
+});
+
+describe("checkCredentials (A4)", () => {
+  it("accepts an email and a long enough password, and tidies the email", () => {
+    expect(checkCredentials("  Asha@Example.com ", "correct horse")).toEqual({
+      ok: true,
+      value: { email: "asha@example.com", password: "correct horse" },
+    });
+  });
+
+  it.each([
+    ["", "longenough", "email"],
+    ["asha", "longenough", "email"],
+    ["asha@example", "longenough", "email"],
+    ["a b@example.com", "longenough", "email"],
+    ["asha@example.com", "", "password"],
+    ["asha@example.com", "short", "password"],
+    ["asha@example.com", "x".repeat(73), "password"],
+  ])("refuses %j / %j with a message for %s", (email, password, field) => {
+    const r = checkCredentials(email, password);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors[field as "email" | "password"]).toBeTruthy();
+  });
+
+  it("does not trim the password", () => {
+    const r = checkCredentials("asha@example.com", "  spaced  ");
+    expect(r.ok && r.value.password).toBe("  spaced  ");
   });
 });

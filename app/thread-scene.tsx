@@ -236,7 +236,7 @@ export function ThreadScene() {
             <Link href="/login" className="hover:opacity-75">
               Log in
             </Link>
-            <Link href="/login" className="hover:opacity-75">
+            <Link href="/signup" className="hover:opacity-75">
               Start free
             </Link>
           </nav>
@@ -251,7 +251,7 @@ export function ThreadScene() {
             <p className="max-w-[390px] text-[19px]">
               Sled follows each signup back to the exact post it came from.
             </p>
-            <Link href="/login" className="btn">
+            <Link href="/signup" className="btn">
               Follow yours
             </Link>
           </div>
@@ -297,7 +297,7 @@ export function ThreadScene() {
           <h2 className="text-[36px] font-semibold leading-none tracking-[-0.04em] sm:text-[52px]">
             r/webdev brought the most signups. X brought the fewest.
           </h2>
-          <Link href="/login" className="btn">
+          <Link href="/signup" className="btn">
             See where yours lead
           </Link>
           <p className="text-[14px]">Sample data</p>

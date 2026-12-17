@@ -26,7 +26,7 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 | T0.5 Connect Vercel (Owner) | done | Owner and Claude | 2026-12-17: live at sled-wheat.vercel.app |
 | T1.1 Supabase clients | done | Claude | 2026-12-17 |
 | T1.2 Database migration | done | Claude | 2026-12-17: run in the SQL editor, D1 to D6 pass |
-| T1.3 GitHub login settings (Owner) | todo | | |
+| T1.3 GitHub login settings (Owner) | done | Claude | 2026-12-17: replaced by email and password, nothing to set up |
 | T1.4 Login and protected pages | blocked | Claude | 2026-12-17: built, waits for T1.2 and T1.3 to test |
 | T2.1 Campaigns | done | Claude | 2026-12-17: tested with the local test account |
 | T2.2 Refs | done | Claude | 2026-12-17 |
@@ -59,7 +59,7 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 | T8.3 Alerts, backups, terms | todo | | |
 | T8.4 Public launch (Owner) | todo | | |
 
-**Next up:** the owner tries the whole flow locally (README, "Try the whole thing") and reviews the 3D landing page. Then turn on GitHub login (T1.3) and deploy (T5.2).
+**Next up:** the owner tries the whole flow locally (README, "Try the whole thing") and reviews the 3D landing page. Then deploy (T5.2).
 
 ## Open questions
 
@@ -78,7 +78,8 @@ Newest first. The newest decision wins over older text in other files.
 | Date | Decision | Why |
 |---|---|---|
 | 2026-12-17 | The landing hero is a 3D scene built in Blender (`design/thread3d.py`), rendered as frames and played on a canvas tied to scroll. Replaces the three.js plan | Owner wants real 3D, made in Blender. Frames keep the lighting and shadows that a browser cannot match |
-| 2026-12-17 | A local-only "Use the test account" button on the login page | The owner could not test anything while GitHub login was off. It refuses to run in production |
+| 2026-12-17 | Email and password login replaces GitHub. Sign up makes the account already confirmed with the secret key, then logs in. The local test-account button is gone | Owner's request. Supabase's built-in email sender only reaches the project's team, so confirmation emails would never arrive. Trade-off: an address is not proven to belong to the person, and there is no password reset yet |
+| 2026-12-17 | (Replaced, see above) A local-only "Use the test account" button on the login page | The owner could not test anything while GitHub login was off. It refuses to run in production |
 | 2026-12-17 | No "(след), Russian for a trace" line anywhere on the site. The top bar shows the wordmark only | Owner: product sites do not explain their name |
 | 2026-12-17 | The landing hero is real-time 3D (three.js) instead of the flat still or Blender frames | Owner wants real 3D. Blender is not on this computer. The still stays as the fallback |
 | 2026-12-17 | The repo is public and named `sled`, not `sled-app` | Owner's request. The old `Sled` repo is no longer on the account, so the name was free |
@@ -109,6 +110,13 @@ Newest first. Copy the template.
 **Next agent should know:** traps, shortcuts, unfinished edges
 **Next task:** T0.0
 ```
+
+### 2026-12-17 19:50 | Email and password login | Claude | done
+
+**Did:** Removed GitHub login (button, `/auth/callback`) and the local test-account button. Added `/login` and `/signup` with email and password (`app/login/form.tsx`, `app/login/actions.ts`, `checkCredentials` in `lib/validate.ts`). The landing page's sign-up buttons go to `/signup`. The proxy sends signed-in people from `/login` and `/signup` to `/app`. Deleted the two test users made by hand.
+**Tests:** `npm test` passes, with new `checkCredentials` cases. `E2E_PORT=3000 npm run test:e2e` 11 passed, with new A4 to A7 in `e2e/auth.spec.ts`. By hand: bad input messages, sign up, signed-in redirect, log out, wrong password, log in.
+**Next agent should know:** There is no password reset yet. It needs an email sender (Supabase custom SMTP, such as Resend) before it can work.
+
 
 ### 2026-12-17 19:30 | Landing 3D, migration, local test login | Claude | done
 

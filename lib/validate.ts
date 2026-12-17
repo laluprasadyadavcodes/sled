@@ -39,3 +39,25 @@ export function checkPlace(raw: unknown) {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (value: unknown): value is string =>
   typeof value === "string" && UUID.test(value);
+
+export type CredentialErrors = { email?: string; password?: string };
+export const MIN_PASSWORD = 8;
+
+/** Email and password for log in and sign up. */
+export function checkCredentials(rawEmail: unknown, rawPassword: unknown) {
+  const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
+  const password = typeof rawPassword === "string" ? rawPassword : "";
+  const errors: CredentialErrors = {};
+
+  if (!email) errors.email = "Type your email address.";
+  else if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    errors.email = "That doesn't look like an email address. Check it for typos.";
+
+  if (!password) errors.password = "Type a password.";
+  else if (password.length < MIN_PASSWORD) errors.password = `Use at least ${MIN_PASSWORD} characters.`;
+  else if (password.length > 72) errors.password = "Keep the password under 72 characters.";
+
+  return Object.keys(errors).length
+    ? { ok: false as const, errors }
+    : { ok: true as const, value: { email, password } };
+}

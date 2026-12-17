@@ -13,7 +13,7 @@ npm run dev
 ```
 
 1. **Landing page.** Open http://localhost:3000. The cord writes "sled" by itself. Scroll: it unravels, and 25 threads wind into four coils, one turn per signup.
-2. **Log in.** Click *Log in*, then **Use the test account**. This button exists only on your computer and skips GitHub.
+2. **Sign up.** Click *Start free* and make an account with any email and a password of 8 or more characters. You go straight in: there is no email to confirm.
 3. **Make a campaign.** *Create your first campaign*. Name: anything. Project address: `http://localhost:4000` (the demo site in step 5).
 4. **Make a link.** Type `r/webdev` and press Enter. You get `http://localhost:4000/?ref=webdev-1`, already copied.
 5. **Start the demo site.** It plays the part of your product. Copy the campaign ID from the address bar (`/app/c/<this part>`), then in a second terminal:
@@ -23,7 +23,7 @@ npm run dev
 6. **Be a visitor.** Open your link `http://localhost:4000/?ref=webdev-1` and press *Sign up (fake)*. It says "Sled counted it."
 7. **See it.** Back on the campaign page, r/webdev shows 1 post, 1 visit and 1 signup. Make more links (try `X`, `Discord`), visit them from a private window, and watch the table sort itself by signups.
 
-GitHub login is for the live site. To switch it on, see T1.3 in `docs/phases.md`.
+Login is the same on the live site: email and password, no extra setup.
 
 ## Automated checks
 

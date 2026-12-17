@@ -35,10 +35,15 @@ Use two users, Asha and Ben.
 | ID | Check | Expected |
 |---|---|---|
 | A1 | Open `/app` when signed out | Sent to login |
-| A2 | Log in with GitHub, refresh, close and reopen the browser | Still signed in |
+| A2 | Log in, refresh, close and reopen the browser | Still signed in |
 | A3 | Log out, then press Back | No private data appears after a refresh |
 
-GitHub login is hard to automate. Test A2 by hand, and use a seeded session for the browser tests.
+| A4 | Sign up with a bad email or a password under 8 characters | A message for each field, no account |
+| A5 | Sign up with a new email | Straight into `/app`, no email to confirm. `/login` then sends you to `/app` |
+| A6 | Sign up again with the same email | "There's already an account with this email." |
+| A7 | Log in with a wrong password, then the right one | "Wrong email or password.", then into `/app` |
+
+Test A2 by hand. A4 to A7 are in `e2e/auth.spec.ts`.
 
 ## Campaigns (C) and links (L)
 
