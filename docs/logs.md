@@ -24,7 +24,7 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 | T0.3 Supabase project and keys (Owner) | done | Owner | 2026-12-17 |
 | T0.4 Test tools | done | Claude | 2026-12-17 |
 | T0.5 Connect Vercel (Owner) | done | Owner and Claude | 2026-12-17: live at sled-wheat.vercel.app |
-| T1.1 Supabase clients | todo | | |
+| T1.1 Supabase clients | done | Claude | 2026-12-17 |
 | T1.2 Database migration | todo | | |
 | T1.3 GitHub login settings (Owner) | todo | | |
 | T1.4 Login and protected pages | todo | | |
@@ -59,7 +59,7 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 | T8.3 Alerts, backups, terms | todo | | |
 | T8.4 Public launch (Owner) | todo | | |
 
-**Next up:** T1.1 (agent). T6.1 can also start today.
+**Next up:** T1.2 (agent). T1.3 (owner) can run alongside. T6.1 can also start today.
 
 ## Open questions
 
@@ -105,6 +105,18 @@ Newest first. Copy the template.
 **Next agent should know:** traps, shortcuts, unfinished edges
 **Next task:** T0.0
 ```
+
+### 2026-12-17 18:33 | T1.1 Supabase clients | Claude | done
+
+**Did:** Added the three Supabase clients and the session refresh, following Supabase's current Next.js guide (read today) and the Next.js 16 `proxy.ts` docs in `node_modules/next/dist/docs/`. Added `/app` as a small server page that reads the session and shows "Signed in as ..." or "Not signed in".
+**Files:** `lib/supabase/client.ts` (browser, publishable key), `lib/supabase/server.ts` (server, cookies), `lib/supabase/proxy.ts` (`updateSession`), `lib/supabase/admin.ts` (secret key, starts with `import "server-only"`), `proxy.ts`, `app/app/page.tsx`, `e2e/session.spec.ts`, `package.json`, `package-lock.json`
+**Commands:** Run everything with Node 24: `export PATH="/opt/homebrew/opt/node@24/bin:$PATH"` first.
+**Tests:** `npm run typecheck` no errors. `npm run lint` no errors. `npm test` 12 passed. `npm run build` passed and lists `Proxy (Middleware)`. S1: searched all 23 files in `.next/static` for the secret key's value and for `sb_secret_`: neither found. `npm run test:e2e` 2 passed, including the new one: `/app` returns 200 and shows "Not signed in".
+**Dependencies added:** `@supabase/supabase-js` 2.120.1 and `@supabase/ssr` 0.12.7 (Supabase's official clients), `server-only` 0.0.1 (makes the build fail if a browser file imports `admin.ts`).
+**Decisions:** `proxy.ts` only refreshes the session for now; the redirect to `/login` comes with T1.4. Its matcher skips `sled.js`, `/api/visit` and `/api/signup`, since visitors on other sites have no Sled session. `/app` reads the session inside `<Suspense>`, because `cacheComponents` is on and reading cookies outside a boundary blocks prerendering.
+**Problems:** `@supabase/supabase-js` 2.120 needs Node 22 or newer; this computer defaults to Node 20.18.3. Everything above ran on Node 24.24.0 (already installed by Homebrew). Open: make Node 24 the default (Node 20 is out of support). Vercel picks its own Node version; check it is 22 or newer before T5.2.
+**Next agent should know:** The signed-in half of "a server page can read the session" can only be seen after login exists (T1.3, T1.4); A2 will cover it. The publishable key is not in the browser files yet either, because no browser code uses `client.ts` yet, so S1 should be run again once it does. Use `getClaims()` on the server, never `getSession()`. Keep `lib/supabase/proxy.ts` exactly as it is: code between `createServerClient` and `getClaims()` can sign users out at random.
+**Next task:** T1.2. T1.3 (Owner) is ready too.
 
 ### 2026-12-17 18:55 | Vercel cleanup | Claude | done
 
