@@ -19,8 +19,8 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 
 | Task | Status | Agent | Updated |
 |---|---|---|---|
-| T0.1 Create accounts (Owner) | doing | Owner | 2026-12-17: accounts exist, repo `sled-app` still to create |
-| T0.2 Create the app | blocked | Claude | 2026-12-17: built and committed locally, push waits for the `sled-app` repo |
+| T0.1 Create accounts (Owner) | done | Owner and Claude | 2026-12-17: public repo `sled` created by Claude at the owner's request |
+| T0.2 Create the app | done | Claude | 2026-12-17: pushed to `sled` |
 | T0.3 Supabase project and keys (Owner) | todo | | |
 | T0.4 Test tools | done | Claude | 2026-12-17 |
 | T0.5 Connect Vercel (Owner) | todo | | |
@@ -59,7 +59,7 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 | T8.3 Alerts, backups, terms | todo | | |
 | T8.4 Public launch (Owner) | todo | | |
 
-**Next up:** T0.1 (Owner: create the `sled-app` repo) and T0.3 (Owner: Supabase project and keys). T6.1 can also start today.
+**Next up:** T0.3 (Owner: Supabase project and keys). T6.1 can also start today.
 
 ## Open questions
 
@@ -77,6 +77,7 @@ Newest first. The newest decision wins over older text in other files.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-17 | The repo is public and named `sled`, not `sled-app` | Owner's request. The old `Sled` repo is no longer on the account, so the name was free |
 | 2026-12-17 | Build in a new folder `~/Downloads/sled` and a new GitHub repo `sled-app` | Owner's choice. The old Cloudflare build stays untouched in `~/Downloads/tracker` and the old `Sled` repo, and GitHub treats `sled` and `Sled` as the same name |
 | 2026-12-17 | Deleting a link hides it and keeps its ref reserved | The old link is still on the web, and reusing the ref would credit the wrong post |
 | 2026-12-17 | A signup is credited to the visitor's last valid link, once per campaign | Simple and easy to explain |
@@ -104,6 +105,13 @@ Newest first. Copy the template.
 **Next agent should know:** traps, shortcuts, unfinished edges
 **Next task:** T0.0
 ```
+
+### 2026-12-17 17:45 | T0.1 and T0.2 push | Claude | done
+
+**Did:** Created the public GitHub repo `sled` with `gh` at the owner's request and pushed `main`. Checked first that no `.env` file is tracked and no key appears in the history (S2, by hand).
+**Commands:** `gh repo create sled --public --source . --push`
+**Tests:** S2 by hand: no key found in tracked files or history.
+**Next task:** T0.3 (Owner)
 
 ### 2026-12-17 17:30 | T2.2 Refs | Claude | done
 
