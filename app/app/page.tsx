@@ -9,11 +9,9 @@ async function Campaigns() {
 
   if (campaigns.length === 0) {
     return (
-      <div className="panel flex flex-col items-start gap-5 p-8">
-        <h2 className="text-[46px] font-semibold leading-none tracking-[-0.04em]">
-          Nothing to trace yet.
-        </h2>
-        <p>A campaign is one launch: a name and your project&apos;s address.</p>
+      <div className="wrap flex flex-col items-start gap-8 pt-[4vh]">
+        <h1 className="big t1">Nothing to trace yet.</h1>
+        <p className="text-[20px]">A campaign is one launch: a name and your project&apos;s address.</p>
         <Link href="/app/new" className="btn">
           Create your first campaign
         </Link>
@@ -22,33 +20,33 @@ async function Campaigns() {
   }
 
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-[46px] font-semibold leading-none tracking-[-0.04em]">Campaigns</h1>
+    <div className="wrap pt-[2vh]">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <h1 className="big t1">Which launch?</h1>
         <Link href="/app/new" className="btn">
           New campaign
         </Link>
       </div>
-      <ul className="flex flex-col gap-3" aria-label="Your campaigns">
+      <ul className="mt-12 border-b-[3px] border-ink" aria-label="Your campaigns">
         {campaigns.map((c) => (
-          <li key={c.id}>
+          <li key={c.id} className="border-t-[3px] border-ink">
             <Link
               href={`/app/c/${c.id}`}
-              className="panel flex flex-col gap-1 p-5 hover:outline-2 hover:outline-ink/30"
+              className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 py-5 hover:bg-yellow hover:text-[#0a0a14]"
             >
-              <span className="text-[20px] font-semibold">{c.name}</span>
-              <span className="text-[16px] break-all opacity-80">{c.url}</span>
+              <span className="big t2 min-w-0 break-words">{c.name}</span>
+              <span className="min-w-0 font-mono text-[16px] break-all">{c.url}</span>
             </Link>
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }
 
 export default function AppPage() {
   return (
-    <Suspense fallback={<p>Loading your campaigns…</p>}>
+    <Suspense fallback={<p className="wrap">Loading your campaigns…</p>}>
       <Campaigns />
     </Suspense>
   );

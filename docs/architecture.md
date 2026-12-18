@@ -12,7 +12,7 @@ Last updated: 17 December 2026
 | Login | Supabase Auth, email and password | Works for everyone with no setup. Accounts are made confirmed on the server, so no email has to arrive |
 | Tracking script | One plain JavaScript file | It runs on other people's sites, so it must stay tiny |
 | Hosting | Vercel | Push to GitHub and it deploys |
-| Landing motion (Phase 7) | GSAP ScrollTrigger with pre-rendered frames | Keeps the 3D quality with little code |
+| Landing motion | CSS, the View Transitions API and small components | No animation library needed |
 
 Use current stable versions and write them in `logs.md` on install. Do not add Redis, Kafka, ClickHouse, Docker or a separate backend.
 

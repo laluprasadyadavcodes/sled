@@ -29,6 +29,13 @@ export function checkCampaign(rawName: unknown, rawUrl: unknown) {
     : { ok: true as const, value: { name, url } };
 }
 
+/** At sign up people type "myapp.com". Adds the https:// they left out. */
+export function withScheme(raw: unknown): string {
+  const url = typeof raw === "string" ? raw.trim() : "";
+  if (!url || /^[a-z][a-z0-9+.-]*:\/\//i.test(url)) return url;
+  return `${/^localhost(:|\/|$)/i.test(url) ? "http" : "https"}://${url}`;
+}
+
 export function checkPlace(raw: unknown) {
   const place = typeof raw === "string" ? raw.trim().replace(/\s+/g, " ") : "";
   if (!place) return { ok: false as const, error: "Type where you are posting, such as r/webdev." };

@@ -30,48 +30,44 @@ export function NewPost({
   }
 
   return (
-    <section className="panel flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="new-post-title">
-      <h2 id="new-post-title" className="text-[20px] font-semibold">
-        New post
-      </h2>
-      <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">
-        <label className="sr-only" htmlFor={`${listId}-input`}>
-          Where are you posting?
-        </label>
-        <input
-          id={`${listId}-input`}
-          className="field"
-          list={listId}
-          value={place}
-          onChange={(e) => setPlace(e.target.value)}
-          placeholder="Where are you posting? Such as r/webdev"
-          maxLength={80}
-          autoComplete="off"
-        />
-        <datalist id={listId}>
-          {places.map((p) => (
-            <option key={p} value={p} />
-          ))}
-        </datalist>
-        <button type="submit" className="btn" disabled={pending || !place.trim()}>
-          {pending ? "Making…" : "Make link"}
-        </button>
+    <section className="asker blue wrap">
+      <form onSubmit={submit}>
+        <label htmlFor={`${listId}-input`}>Where are you posting?</label>
+        <div className="asker-row">
+          <input
+            id={`${listId}-input`}
+            className="field"
+            list={listId}
+            value={place}
+            onChange={(e) => setPlace(e.target.value)}
+            placeholder="r/webdev"
+            maxLength={80}
+            autoComplete="off"
+            spellCheck={false}
+          />
+          <datalist id={listId}>
+            {places.map((p) => (
+              <option key={p} value={p} />
+            ))}
+          </datalist>
+          <button type="submit" className="btn" disabled={pending || !place.trim()}>
+            {pending ? "Making…" : "Make link"}
+          </button>
+        </div>
       </form>
       <div aria-live="polite">
         {result && "error" in result && (
-          <p role="alert" className="text-[16px]">
-            {result.error}
+          <p role="alert" className="mt-5">
+            <span className="hl font-semibold">{result.error}</span>
           </p>
         )}
         {result && "link" in result && (
-          <div className="flex flex-col gap-2 rounded-xl bg-sky/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
             <div className="min-w-0">
-              <p className="text-[14px]">
-                {result.copied ? "Copied. Paste it into your post." : "Your link:"}
-              </p>
-              <p className="font-medium break-all" data-testid="new-link">
+              <p className="asker-link" data-testid="new-link">
                 {result.link}
               </p>
+              <p>{result.copied ? "Copied. Paste it into your post." : "Copy it into your post."}</p>
             </div>
             <CopyButton text={result.link} />
           </div>

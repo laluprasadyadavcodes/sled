@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkCampaign, checkCredentials, checkPlace, isUuid } from "./validate";
+import { checkCampaign, checkCredentials, checkPlace, isUuid, withScheme } from "./validate";
 
 describe("checkCampaign (C1, C2)", () => {
   it("accepts a name and https address", () => {
@@ -76,5 +76,17 @@ describe("checkCredentials (A4)", () => {
   it("does not trim the password", () => {
     const r = checkCredentials("asha@example.com", "  spaced  ");
     expect(r.ok && r.value.password).toBe("  spaced  ");
+  });
+});
+
+describe("withScheme", () => {
+  it("adds only a missing scheme", () => {
+    expect(withScheme(" myapp.com ")).toBe("https://myapp.com");
+    expect(withScheme("localhost:4000")).toBe("http://localhost:4000");
+    expect(withScheme("http://myapp.com")).toBe("http://myapp.com");
+    expect(withScheme("")).toBe("");
+  });
+  it("does not make a script address valid", () => {
+    expect(checkCampaign("X", withScheme("javascript:alert(1)")).ok).toBe(false);
   });
 });

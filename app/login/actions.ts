@@ -9,12 +9,13 @@ import { createClient } from "@/lib/supabase/server";
 import { parseBeacon } from "@/lib/ingest";
 import { SLED_CAMPAIGN_ID } from "@/lib/self-tracking";
 import { recordSignup } from "@/lib/signups";
-import { checkCredentials, type CredentialErrors } from "@/lib/validate";
+import { checkCampaign, checkCredentials, withScheme, type CredentialErrors } from "@/lib/validate";
 
 export type Mode = "login" | "signup";
 export type LoginFormState = {
-  errors?: CredentialErrors & { form?: string };
+  errors?: CredentialErrors & { url?: string; form?: string };
   email?: string;
+  url?: string;
 };
 
 export async function logIn(_prev: LoginFormState, form: FormData): Promise<LoginFormState> {
@@ -28,11 +29,17 @@ export async function signUp(_prev: LoginFormState, form: FormData): Promise<Log
 async function submit(mode: Mode, form: FormData): Promise<LoginFormState> {
   const checked = checkCredentials(form.get("email"), form.get("password"));
   const email = String(form.get("email") ?? "");
-  if (!checked.ok) return { errors: checked.errors, email };
+  const url = String(form.get("url") ?? "");
+  // Sign up also asks for the site, so the next screen can show its code.
+  const site = mode === "signup" ? checkCampaign(siteName(url), withScheme(url)) : null;
+  const urlError = site && !site.ok ? site.errors.url : undefined;
+  if (!checked.ok || urlError) {
+    return { errors: { ...(checked.ok ? {} : checked.errors), url: urlError }, email, url };
+  }
 
   if (mode === "signup") {
     const failure = await createConfirmedUser(checked.value.email, checked.value.password);
-    if (failure) return { errors: { form: failure }, email };
+    if (failure) return { errors: { form: failure }, email, url };
     await countOwnSignup(form);
   }
 
@@ -44,9 +51,23 @@ async function submit(mode: Mode, form: FormData): Promise<LoginFormState> {
       error.code === "invalid_credentials"
         ? "Wrong email or password."
         : "Couldn't log you in just now. Try again in a minute.";
-    return { errors: { form: message }, email };
+    return { errors: { form: message }, email, url };
   }
+  if (site?.ok) {
+    const { data } = await supabase.from("campaigns").insert(site.value).select("id").single();
+    if (data) redirect(`/app/c/${data.id}/setup`);
+  }
+  // Without a campaign, /app asks for one.
   redirect("/app");
+}
+
+/** "https://www.myapp.com/x" -> "myapp.com", the first campaign's name. */
+function siteName(url: string) {
+  try {
+    return new URL(withScheme(url)).host.replace(/^www\./, "").slice(0, 80) || "My site";
+  } catch {
+    return "My site"; // the address check reports the problem
+  }
 }
 
 /**

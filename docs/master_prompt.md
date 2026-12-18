@@ -48,7 +48,7 @@ Do not build, even if it seems helpful: payments, teams, charts, link shortening
 - **No time tracking.** It was considered and dropped, because people would not log it.
 - **Links use the developer's own domain.** Shortened and redirect links are treated as spam by many communities.
 - **The script counts visits, not a redirect.** This skips most link-preview bots, which usually do not run JavaScript.
-- **The approved design is "12b. Thread, sky".** See `design.md`.
+- **The approved design is "Which post?".** See `design.md`.
 
 ## How to work
 

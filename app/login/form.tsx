@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Wordmark } from "@/components/wordmark";
 import { SLED_CAMPAIGN_ID } from "@/lib/self-tracking";
 import { MIN_PASSWORD } from "@/lib/validate";
 import { logIn, signUp, type LoginFormState, type Mode } from "./actions";
 
 const COPY = {
   login: {
-    title: "Log in",
+    title: "Which account was it?",
+    intro: "Log in to see which posts brought people since you were last here.",
     button: "Log in",
     busy: "Logging in…",
     passwordHint: undefined,
@@ -17,7 +20,8 @@ const COPY = {
     switchLink: { href: "/signup", label: "Create an account" },
   },
   signup: {
-    title: "Start free",
+    title: "Which site is it for?",
+    intro: "Next, we show you what to add to your site and where. There is no email to confirm.",
     button: "Create account",
     busy: "Creating your account…",
     passwordHint: `At least ${MIN_PASSWORD} characters.`,
@@ -27,15 +31,53 @@ const COPY = {
   },
 } as const;
 
-/** The whole log-in or sign-up screen: wordmark and form, centred. */
+/** The whole log-in or sign-up screen. */
 export function AuthScreen({ mode }: { mode: Mode }) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-8 px-6 py-16">
-      <Link href="/" className="self-start text-[22px] font-bold tracking-[-0.03em]">
-        sled
-      </Link>
-      <LoginForm mode={mode} />
-    </main>
+    <>
+      <header className="nav wrap">
+        <Wordmark />
+        <nav>
+          <ThemeToggle />
+        </nav>
+      </header>
+      <main className="wrap grid gap-x-16 gap-y-10 pt-[4vh] pb-16 lg:grid-cols-2">
+        <div>
+          <h1 className="big t1">{COPY[mode].title}</h1>
+          <p className="mt-6 max-w-[26em] text-[20px]">{COPY[mode].intro}</p>
+        </div>
+        <LoginForm mode={mode} />
+      </main>
+    </>
+  );
+}
+
+function Field({
+  label,
+  error,
+  hint,
+  ...input
+}: { label: string; name: string; error?: string; hint?: string } & React.ComponentProps<"input">) {
+  const note = error ?? hint;
+  const noteId = `${input.name}-note`;
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={input.name} className="font-semibold">
+        {label}
+      </label>
+      <input
+        id={input.name}
+        className="field"
+        aria-invalid={!!error}
+        aria-describedby={note ? noteId : undefined}
+        {...input}
+      />
+      {note && (
+        <p id={noteId} role={error ? "alert" : undefined} className="mt-1 text-[16px]">
+          {error ? <span className="hl font-semibold">{error}</span> : note}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -49,66 +91,47 @@ function LoginForm({ mode }: { mode: Mode }) {
   const tracking = useSledTracking(mode);
 
   return (
-    <div className="panel flex flex-col gap-6 p-8">
-      <h1 className="text-[46px] font-semibold leading-none tracking-[-0.04em]">{copy.title}</h1>
-      <form action={action} className="flex flex-col gap-5" noValidate>
+    <div className="flex max-w-[620px] flex-col gap-8 lg:pt-3">
+      <form action={action} className="flex flex-col gap-7" noValidate>
         {tracking && (
           <>
             <input type="hidden" name="sled_visitor" value={tracking.visitor} />
             <input type="hidden" name="sled_ref" value={tracking.ref} />
           </>
         )}
-        <label className="flex flex-col gap-2">
-          <span className="font-semibold">Email</span>
-          <input
-            name="email"
-            type="email"
-            className="field"
-            autoComplete="email"
-            defaultValue={state.email}
-            aria-invalid={!!errors.email}
-            aria-describedby={errors.email ? "email-error" : undefined}
+        {mode === "signup" && (
+          <Field
+            label="Your site"
+            name="url"
+            inputMode="url"
+            autoComplete="url"
+            autoCapitalize="none"
+            placeholder="myapp.com"
+            defaultValue={state.url}
+            error={errors.url}
           />
-          {errors.email && (
-            <span id="email-error" role="alert" className="text-[16px]">
-              {errors.email}
-            </span>
-          )}
-        </label>
-        <label className="flex flex-col gap-2">
-          <span className="font-semibold">Password</span>
-          <input
-            name="password"
-            type="password"
-            className="field"
-            autoComplete={copy.autocomplete}
-            aria-invalid={!!errors.password}
-            aria-describedby={errors.password ? "password-error" : copy.passwordHint ? "password-hint" : undefined}
-          />
-          {errors.password ? (
-            <span id="password-error" role="alert" className="text-[16px]">
-              {errors.password}
-            </span>
-          ) : (
-            copy.passwordHint && (
-              <span id="password-hint" className="text-[14px]">
-                {copy.passwordHint}
-              </span>
-            )
-          )}
-        </label>
+        )}
+        <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={state.email} error={errors.email} />
+        <Field
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete={copy.autocomplete}
+          error={errors.password}
+          hint={copy.passwordHint}
+        />
         {errors.form && (
-          <p role="alert" className="text-[16px]">
-            {errors.form}
+          <p role="alert">
+            <span className="hl font-semibold">{errors.form}</span>
           </p>
         )}
         <button type="submit" className="btn self-start" disabled={pending}>
           {pending ? copy.busy : copy.button}
         </button>
       </form>
-      <p className="text-[16px]">
+      <p>
         {copy.switchText}{" "}
-        <Link href={copy.switchLink.href} className="font-semibold underline underline-offset-4">
+        <Link href={copy.switchLink.href} className="act">
           {copy.switchLink.label}
         </Link>
       </p>

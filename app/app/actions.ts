@@ -32,7 +32,8 @@ export async function createCampaign(
   if (error) {
     return { errors: { form: "The campaign was not saved. Please try again." }, values };
   }
-  redirect(`/app/c/${data.id}`);
+  // The code comes first: nothing is counted until it is on the site.
+  redirect(`/app/c/${data.id}/setup`);
 }
 
 export type NewPostResult =

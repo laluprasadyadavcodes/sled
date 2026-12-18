@@ -1,0 +1,452 @@
+/* Landing page only. Shared pieces are in globals.css. */
+
+.hero {
+  display: flex;
+  min-height: calc(100svh - 88px - 7vh);
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3vh;
+  padding-bottom: 4vh;
+}
+.hero h1 {
+  margin-left: -0.05em;
+  font-size: min(14.4vw, 27vh);
+  white-space: nowrap;
+}
+.hero h1 span {
+  display: block;
+  width: max-content;
+}
+/* Long refs get smaller type, so they always fit on one line. */
+.hero-ref {
+  font-size: min(10.6vw, 20vh, calc(150vw / var(--len)));
+  white-space: nowrap;
+  color: var(--link);
+}
+.hero-ref .mark {
+  margin-right: 0.03em;
+}
+.hero-ref .hl {
+  color: #1a1aff;
+  background-size: 100% 78%;
+  animation: swipe 420ms 1500ms cubic-bezier(0.6, 0, 0.2, 1) backwards;
+}
+.typed {
+  display: inline-block;
+  border-right: 0.05em solid var(--link);
+  padding-right: 0.06em;
+  animation:
+    type 900ms 450ms steps(12) backwards,
+    blink 1.1s 1500ms steps(2, jump-none) 5 forwards;
+}
+@keyframes type {
+  from {
+    clip-path: inset(-10% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-10% 0 -20% 0);
+  }
+}
+@keyframes blink {
+  to {
+    border-color: transparent;
+  }
+}
+@keyframes swipe {
+  from {
+    background-size: 0 78%;
+    color: var(--link);
+  }
+}
+.hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+}
+.hero-foot p {
+  max-width: 27em;
+  font-size: clamp(19px, 1.75vw, 28px);
+  line-height: 1.32;
+}
+
+.demo-out {
+  display: flex;
+  min-height: 48px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 32px;
+  margin-top: 20px;
+}
+.demo-out .t3 {
+  font-weight: 800;
+}
+
+.ranking {
+  padding-block: clamp(80px, 11vw, 180px) clamp(72px, 9vw, 140px);
+}
+.ranking h2 {
+  max-width: 11.5em;
+  margin-bottom: clamp(40px, 5vw, 80px);
+}
+.rank-row {
+  --col: clamp(74px, 16vw, 270px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--col) var(--col);
+  align-items: center;
+}
+.rank-row > :not(:first-child) {
+  justify-self: end;
+  text-align: right;
+}
+.rank-head {
+  font-weight: 600;
+}
+.rank-head .act[aria-pressed="false"] {
+  text-decoration-color: transparent;
+}
+.rank-head .act:first-of-type {
+  color: var(--visited);
+}
+.rank-head .act:hover {
+  color: #0a0a14;
+}
+.rank-list {
+  --row: clamp(58px, 9vw, 150px);
+  position: relative;
+  height: calc(var(--row) * 4);
+  margin-bottom: 16px;
+}
+.rank-list li {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--row);
+  border-top: 3px solid var(--ink);
+  font-size: clamp(25px, 6.2vw, 108px);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: transform 1000ms cubic-bezier(0.7, 0, 0.1, 1);
+}
+
+.trip-pin {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(28px, 5vh, 64px);
+  padding-block: clamp(56px, 9vh, 120px);
+}
+/* 13 characters, so it fills the width of the page. */
+.trip-link {
+  font-size: min(12.8vw, 38vh);
+  white-space: nowrap;
+}
+.trip-link span {
+  background: linear-gradient(#ffe600, #ffe600) 0 60% / 100% 78% no-repeat;
+  padding-right: 0.04em;
+  color: #1a1aff;
+}
+.trip ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 20px clamp(24px, 4vw, 64px);
+}
+.trip li {
+  position: relative;
+  padding-top: 16px;
+}
+.trip li::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: currentColor;
+  transform-origin: left;
+}
+.trip h3 {
+  font-weight: 800;
+}
+.trip li p {
+  max-width: 32ch;
+  margin-top: 8px;
+}
+.trip li .trip-count {
+  font-weight: 700;
+}
+.trip li:nth-child(2) .trip-count {
+  color: var(--visited);
+}
+.trip li:nth-child(3) .trip-count {
+  color: var(--link);
+}
+
+.deeper {
+  padding-top: clamp(72px, 9vw, 140px);
+}
+.deeper h2 {
+  max-width: 13em;
+}
+.deeper dl {
+  margin-block: clamp(36px, 4.5vw, 72px);
+  border-bottom: 3px solid var(--link);
+  font-size: clamp(21px, 2.5vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.deeper dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 32px;
+  border-top: 3px solid currentColor;
+  padding-block: clamp(14px, 1.7vw, 28px);
+}
+.thirds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 28px 56px;
+  margin-top: 36px;
+}
+.thirds p {
+  max-width: 34ch;
+}
+.keeps {
+  max-width: 62ch;
+  margin-top: 48px;
+}
+
+.ending {
+  position: relative;
+  min-height: min(92svh, 820px);
+  margin-top: clamp(80px, 10vw, 160px);
+  overflow: hidden;
+  padding-block: clamp(64px, 7vw, 110px);
+}
+.ending h2 {
+  max-width: 6em;
+  margin-bottom: clamp(32px, 4vw, 56px);
+  font-size: clamp(56px, 11.6vw, 220px);
+}
+.ending-mark {
+  position: absolute;
+  right: 4vw;
+  bottom: 5vh;
+  font-size: min(58vw, 105svh);
+  line-height: 0.74;
+  color: #ffe600;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  /* All three steps have to fit on one pinned phone screen. */
+  .trip-pin {
+    gap: 20px;
+    padding-block: 32px;
+  }
+  .trip li {
+    padding-top: 12px;
+  }
+  .trip li .trip-count {
+    position: absolute;
+    top: 8px;
+    right: 0;
+  }
+  .nav-extra {
+    display: none;
+  }
+  .ending {
+    min-height: 760px;
+  }
+  .ending-mark {
+    font-size: 400px;
+  }
+  .hero {
+    min-height: calc(100svh - 88px - 130px);
+    justify-content: flex-start;
+    gap: 22px;
+  }
+  /* One word a line, so the question fills the screen. */
+  .hero h1 {
+    font-size: min(23vw, 12.5svh);
+    line-height: 0.97;
+    white-space: normal;
+  }
+  .hero h1 span {
+    width: min-content;
+  }
+  .hero-ref {
+    font-size: min(12.6vw, calc(150vw / var(--len)));
+  }
+  .hero-foot {
+    margin-top: auto;
+  }
+  .rank-row {
+    --col: 84px;
+  }
+  .rank-head {
+    font-size: 16px;
+  }
+}
+
+/*
+ * Scroll motion. Tied to the scrollbar, in CSS only. A browser that lacks it,
+ * or someone who asked for less motion, gets the finished page.
+ * animation-timeline must come after the animation shorthand, which resets it.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry) {
+    /* Nothing on its way in or out may widen the page. */
+    .hero,
+    .deeper {
+      overflow-x: clip;
+    }
+
+    /* The opening question pulls apart as you leave it. */
+    .hero {
+      view-timeline: --hero block;
+    }
+    .hero h1 span,
+    .hero-ref {
+      animation: part linear forwards;
+      animation-timeline: --hero;
+      animation-range: exit 15% exit 100%;
+    }
+    .hero h1 span:first-child {
+      --to: -16vw;
+    }
+    .hero h1 span:last-child {
+      --to: 12vw;
+    }
+    .hero-ref {
+      --to: -7vw;
+    }
+
+    /* One link, pinned, while its story happens to it. Needs a screen tall enough to hold it. */
+    @media (min-height: 560px) {
+      .trip {
+        height: 320vh;
+        height: 320svh;
+        view-timeline: --trip block;
+      }
+      .trip-pin {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        height: 100svh;
+      }
+      .trip-link span {
+        animation: trip-link linear both;
+        animation-timeline: --trip;
+        animation-range: contain 0% contain 100%;
+      }
+      .trip li > *,
+      .trip li::before {
+        animation: rise linear both;
+        animation-timeline: --trip;
+      }
+      .trip li::before {
+        animation-name: draw;
+      }
+      .trip li:nth-child(1) > *,
+      .trip li:nth-child(1)::before {
+        animation-range: entry 70% contain 6%;
+      }
+      .trip li:nth-child(2) > *,
+      .trip li:nth-child(2)::before {
+        animation-range: contain 28% contain 42%;
+      }
+      .trip li:nth-child(3) > *,
+      .trip li:nth-child(3)::before {
+        animation-range: contain 62% contain 76%;
+      }
+    }
+
+    /* The highlighter reaches a word when you do. */
+    .ranking h2 .hl,
+    .deeper dl .hl {
+      animation: mark-up linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 45%;
+    }
+
+    /* Site, community, post: each answer slides in to meet its question. */
+    .deeper dl div {
+      view-timeline: --row block;
+    }
+    .deeper dd {
+      animation: slide linear both;
+      animation-timeline: --row;
+      animation-range: entry 0% cover 34%;
+    }
+    .deeper h2,
+    .thirds > *,
+    .keeps {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 110%;
+    }
+
+    /* The last question mark swings up into place. */
+    .ending {
+      view-timeline: --ending block;
+    }
+    .ending-mark {
+      transform-origin: 50% 100%;
+      animation: swing linear both;
+      animation-timeline: --ending;
+      animation-range: entry 15% entry 95%;
+    }
+  }
+}
+@keyframes part {
+  to {
+    transform: translateX(var(--to));
+  }
+}
+@keyframes trip-link {
+  0%,
+  28% {
+    background-size: 0 78%;
+    color: var(--link);
+  }
+  40%,
+  62% {
+    background-size: 0 78%;
+    color: var(--visited);
+  }
+  78%,
+  100% {
+    background-size: 100% 78%;
+    color: #1a1aff;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes mark-up {
+  from {
+    background-size: 0 78%;
+    color: inherit;
+  }
+}
+@keyframes slide {
+  from {
+    transform: translateX(28vw);
+    opacity: 0;
+  }
+}
+@keyframes swing {
+  from {
+    transform: translateY(45%) rotate(38deg);
+  }
+}
