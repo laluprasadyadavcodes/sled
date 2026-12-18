@@ -111,6 +111,23 @@ Newest first. Copy the template.
 **Next task:** T0.0
 ```
 
+### 2026-12-18 22:55 | Landing scroll motion and clearer setup | Claude | done
+
+**Did:** Added CSS scroll animations to the landing page, with a pinned "Follow one link" section in place of the code section. No script is shown before sign up. The setup page now shows where each piece of code goes, for HTML, Next.js, React or Vite, and site builders.
+**Files:** `app/trip.tsx`, `app/landing.css`, `app/page.tsx`, `app/app/c/[id]/setup/guide.tsx`, `app/globals.css`, `e2e/home.spec.ts`, `e2e/auth.spec.ts`
+**Tests:** typecheck, lint, 54 unit tests and 18 browser tests pass on Node 24.
+**Decisions:** No code before sign up (owner). CSS scroll timelines instead of a library: no added JavaScript, and older browsers get the finished page.
+**Next agent should know:** `animation-timeline` must come after the `animation` shorthand. Browser tests need Node 22 or newer.
+
+### 2026-12-18 | Redesign: "Which post?" | Claude | done
+
+**Did:** Replaced the whole interface with the concept the owner chose from three. New landing page, sign up, setup, dashboard, dark theme, animations and easter eggs. Removed the thread design: the 3D scene, its rendered frames in `public/art`, the coils and the place colours (all still in git history; the Blender script is still in `design/`).
+**Flow change:** Sign up now also asks for the site, makes the first campaign, and opens `/app/c/<id>/setup`, so the code comes right after login. New campaigns open there too. The setup page includes the link maker and watches for the first visit.
+**Tests:** `npm test` 54 passed. `npm run test:e2e` 15 passed. Typecheck, lint and `npm run build` pass. Checked by eye at 1440 and 390 wide, light and dark, in Chrome only.
+**Decisions:** Open screens refresh every 4 seconds while waiting for a first visit or signup, then every 20, and stop after 20 minutes.
+**Next agent should know:** Next.js keeps the previous screen hidden in the page, so browser tests must filter by `visible: true`. Not checked in Safari or Firefox.
+**Open:** T8.1 (rate limiting) and T8.2 (privacy page) are still to do and matter before a public launch.
+
 ### 2026-12-17 19:50 | Email and password login | Claude | done
 
 **Did:** Removed GitHub login (button, `/auth/callback`) and the local test-account button. Added `/login` and `/signup` with email and password (`app/login/form.tsx`, `app/login/actions.ts`, `checkCredentials` in `lib/validate.ts`). The landing page's sign-up buttons go to `/signup`. The proxy sends signed-in people from `/login` and `/signup` to `/app`. Deleted the two test users made by hand.

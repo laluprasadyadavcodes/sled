@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assignColours, sortPlaces } from "./places";
+import { sortPlaces } from "./places";
 
 const sample = [
   { place_key: "x", place: "X", posts: 8, visits: 210, signups: 2 },
@@ -24,17 +24,5 @@ describe("sortPlaces", () => {
       { place_key: "b", place: "b", posts: 1, visits: 9, signups: 2 },
     ];
     expect(sortPlaces(rows).map((r) => r.place)).toEqual(["b", "a"]);
-  });
-});
-
-describe("assignColours", () => {
-  it("gives colours in first-use order and repeats after seven", () => {
-    const keys = ["a", "b", "a", "c", "d", "e", "f", "g", "h"];
-    const c = assignColours(keys);
-    expect(c.get("a")?.name).toBe("vermilion");
-    expect(c.get("b")?.name).toBe("saffron");
-    expect(c.get("c")?.name).toBe("white");
-    expect(c.get("d")?.name).toBe("navy");
-    expect(c.get("h")?.name).toBe("vermilion");
   });
 });

@@ -19,6 +19,7 @@ test.afterAll(async () => {
 
 async function fill(page: Page, path: "/login" | "/signup", pass: string) {
   await page.goto(path);
+  if (path === "/signup") await page.getByLabel("Your site").fill("myapp.com");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(pass);
   await page.getByRole("button", { name: path === "/login" ? "Log in" : "Create account" }).click();
@@ -31,12 +32,16 @@ test("A4: bad input shows a message for each field", async ({ page }) => {
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText("doesn't look like an email address")).toBeVisible();
   await expect(page.getByText("Use at least 8 characters.")).toBeVisible();
+  await expect(page.getByText("Add your project's address")).toBeVisible();
 });
 
-test("A5: sign up goes straight into the app, with no email to confirm", async ({ page }) => {
+test("A5: sign up goes straight to the code, with no email to confirm", async ({ page }) => {
   await fill(page, "/signup", password);
-  await expect(page).toHaveURL(/\/app$/);
-  await expect(page.getByText("Nothing to trace yet.")).toBeVisible();
+  await expect(page).toHaveURL(/\/app\/c\/[0-9a-f-]{36}\/setup$/);
+  await expect(page.getByRole("heading", { name: "Two things to paste." })).toBeVisible();
+  await expect(page.getByText("In the <head> of every page")).toBeVisible();
+  await page.getByRole("radio", { name: "Next.js" }).check();
+  await expect(page.getByText("In app/layout.tsx")).toBeVisible();
 
   // Signed in, the login page sends you back to the app.
   await page.goto("/login");

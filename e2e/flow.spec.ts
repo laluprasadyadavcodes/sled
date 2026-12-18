@@ -21,9 +21,10 @@ test.describe("signed in", () => {
   test.afterAll(() => demo?.kill());
 
   async function newPost(page: Page, place: string) {
-    const link = page.getByTestId("new-link");
+    // Next.js keeps the last screen in the page, hidden, so look only at what shows.
+    const link = page.getByTestId("new-link").filter({ visible: true });
     const before = (await link.count()) ? ((await link.textContent()) ?? "").trim() : "";
-    await page.getByPlaceholder(/Where are you posting/).fill(place);
+    await page.getByLabel("Where are you posting?").filter({ visible: true }).fill(place);
     await page.getByRole("button", { name: "Make link" }).click();
     // Wait for the new link, not the one from the previous post.
     await expect(link).toContainText("ref=");
@@ -48,8 +49,13 @@ test.describe("signed in", () => {
     await page.locator("input[name=name]").fill("E1 demo");
     await page.locator("input[name=url]").fill(`http://localhost:${DEMO_PORT}`);
     await page.getByRole("button", { name: "Create campaign" }).click();
-    await expect(page).toHaveURL(/\/app\/c\/[0-9a-f-]{36}$/);
-    campaignUrl = page.url();
+    // The code comes first, then the dashboard.
+    await expect(page).toHaveURL(/\/app\/c\/[0-9a-f-]{36}\/setup$/);
+    campaignUrl = page.url().replace(/\/setup$/, "");
+    await expect(page.locator(".paste-here").getByText(`data-campaign="${campaignUrl.split("/").pop()}"`)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Is it working?" })).toBeVisible();
+    await page.getByRole("link", { name: "Go to your dashboard" }).click();
+    await expect(page).toHaveURL(campaignUrl);
     const campaignId = campaignUrl.split("/").pop()!;
     await expect(page.getByText("Make a link for your first post.")).toBeVisible();
 
@@ -116,8 +122,14 @@ test.describe("signed in", () => {
     const rows = page.locator("tbody > tr").filter({ has: page.locator("th[scope=row]") });
     await expect(rows.first()).toContainText("r/webdev");
     await expect(rows.first().locator("td")).toHaveText(["1", "1", "1"]);
+    await expect(page.getByRole("heading", { name: "webdev-1!" })).toBeVisible();
     const xRow = rows.filter({ hasText: /^X/ });
     await expect(xRow.locator("td")).toHaveText(["1", "1", "0"]);
+
+    // The setup page has its answer too.
+    await page.goto(`${campaignUrl}/setup`);
+    await expect(page.getByRole("heading", { name: "It works!" })).toBeVisible();
+    await page.goto(campaignUrl);
 
     // L4: "I posted it" on the place with the HTML name
     await page.getByRole("button", { name: /<img/ }).click();

@@ -14,7 +14,7 @@ export async function copyText(text: string) {
 export function CopyButton({
   text,
   label = "Copy",
-  className = "btn-quiet",
+  className = "act",
 }: {
   text: string;
   label?: string;

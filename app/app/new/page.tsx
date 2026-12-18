@@ -4,9 +4,13 @@ export const metadata = { title: "New campaign · Sled" };
 
 export default function NewCampaignPage() {
   return (
-    <div className="panel flex max-w-xl flex-col gap-6 p-6 sm:p-8">
-      <h1 className="text-[46px] font-semibold leading-none tracking-[-0.04em]">New campaign</h1>
-      <p>One campaign for one launch. You will make a link for each post next.</p>
+    <div className="wrap grid gap-x-16 gap-y-10 pt-[2vh] lg:grid-cols-2">
+      <div>
+        <h1 className="big t1">New campaign</h1>
+        <p className="mt-6 max-w-[26em] text-[20px]">
+          One campaign for one launch. Your script is on the next screen.
+        </p>
+      </div>
       <NewCampaignForm />
     </div>
   );

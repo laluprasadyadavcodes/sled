@@ -11,8 +11,8 @@ export function NewCampaignForm() {
   const e = state.errors ?? {};
 
   return (
-    <form action={action} className="flex flex-col gap-5" noValidate>
-      <label className="flex flex-col gap-2">
+    <form action={action} className="flex max-w-[620px] flex-col gap-7 lg:pt-3" noValidate>
+      <label className="flex flex-col gap-1">
         <span className="font-semibold">Name</span>
         <input
           name="name"
@@ -25,11 +25,11 @@ export function NewCampaignForm() {
         />
         {e.name && (
           <span id="name-error" role="alert" className="text-[16px]">
-            {e.name}
+            <span className="hl font-semibold">{e.name}</span>
           </span>
         )}
       </label>
-      <label className="flex flex-col gap-2">
+      <label className="flex flex-col gap-1">
         <span className="font-semibold">Project address</span>
         <input
           name="url"
@@ -42,17 +42,17 @@ export function NewCampaignForm() {
         />
         {e.url ? (
           <span id="url-error" role="alert" className="text-[16px]">
-            {e.url}
+            <span className="hl font-semibold">{e.url}</span>
           </span>
         ) : (
-          <span id="url-help" className="text-[14px]">
+          <span id="url-help" className="text-[16px]">
             Your links will point here, with ?ref= added.
           </span>
         )}
       </label>
       {e.form && (
         <p role="alert" className="text-[16px]">
-          {e.form}
+          <span className="hl font-semibold">{e.form}</span>
         </p>
       )}
       <button type="submit" className="btn self-start" disabled={pending}>
