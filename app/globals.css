@@ -159,6 +159,15 @@ body {
     min-height: 44px;
     white-space: nowrap;
   }
+  /* Opens something in place. Looks like any other action, without the browser's triangle. */
+  summary.act {
+    width: fit-content;
+    align-content: center;
+    list-style: none;
+  }
+  summary.act::-webkit-details-marker {
+    display: none;
+  }
   .link:visited {
     color: var(--visited);
   }

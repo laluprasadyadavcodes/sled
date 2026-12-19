@@ -41,7 +41,7 @@ The colours come from the web itself: link blue, visited purple, highlighter yel
 
 ## The mark
 
-`components/mark.tsx`. A question mark drawn as one line and a dot. When a question is answered, the line straightens and it becomes `!`. Keep that for real answers: the first visit, the first signup, and the button at the end of the landing page.
+`components/mark.tsx`. A question mark drawn as one line and a dot. When a question is answered, the line straightens and it becomes `!`. A headline that asks a question ends in the mark, in `link` (`components/question.tsx`). Keep `!` for real answers: the first visit, the first signup, and the button at the end of the landing page.
 
 ## Landing page
 

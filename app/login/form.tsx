@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useActionState, useEffect, useId, useState } from "react";
+import { Question } from "@/components/question";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { SLED_CAMPAIGN_ID } from "@/lib/self-tracking";
@@ -10,13 +11,13 @@ import { continueWith, logIn, type LoginFormState, type Mode, type ProviderFormS
 
 const COPY = {
   login: {
-    title: "Which account was it?",
+    title: "Which account was it",
     intro: "Log in to see which posts brought people since you were last here.",
     switchText: "New to Sled?",
     switchLink: { href: "/signup", label: "Create an account" },
   },
   signup: {
-    title: "Which site is it for?",
+    title: "Which site is it for",
     intro: "Next, we show you what to add to your site and where. There is no password to make up.",
     switchText: "Already have an account?",
     switchLink: { href: "/login", label: "Log in" },
@@ -36,7 +37,9 @@ export function AuthScreen({ mode }: { mode: Mode }) {
       </header>
       <main className="wrap grid gap-x-16 gap-y-10 pt-[4vh] pb-16 lg:grid-cols-2">
         <div>
-          <h1 className="big t1">{copy.title}</h1>
+          <h1 className="big t1">
+            <Question>{copy.title}</Question>
+          </h1>
           <p className="mt-6 max-w-[26em] text-[20px]">{copy.intro}</p>
         </div>
         <div className="flex max-w-[620px] flex-col gap-8 lg:pt-3">
@@ -44,18 +47,18 @@ export function AuthScreen({ mode }: { mode: Mode }) {
             <CameBackWithProblem />
           </Suspense>
           <ProviderForm mode={mode} />
-          {mode === "login" && <PasswordForm />}
-          <p>
-            {copy.switchText}{" "}
-            <Link href={copy.switchLink.href} className="act">
-              {copy.switchLink.label}
-            </Link>
-          </p>
-          <p>
-            <Link href="/privacy" className="act">
+          <div className="flex flex-col items-start gap-2">
+            {mode === "login" && <PasswordForm />}
+            <p className="flex flex-wrap items-center gap-x-[0.35em]">
+              {copy.switchText}{" "}
+              <Link href={copy.switchLink.href} className="act content-center">
+                {copy.switchLink.label}
+              </Link>
+            </p>
+            <Link href="/privacy" className="act content-center">
               What does Sled keep?
             </Link>
-          </p>
+          </div>
         </div>
       </main>
     </>
@@ -119,9 +122,9 @@ function PasswordForm() {
   const errors = state.errors ?? {};
 
   return (
-    <details>
+    <details className="w-full">
       <summary className="act">Log in with a password</summary>
-      <form action={action} className="mt-6 flex flex-col gap-7" noValidate>
+      <form action={action} className="mt-4 mb-8 flex flex-col gap-7" noValidate>
         <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={state.email} error={errors.email} />
         <Field label="Password" name="password" type="password" autoComplete="current-password" error={errors.password} />
         {errors.form && <FormError>{errors.form}</FormError>}

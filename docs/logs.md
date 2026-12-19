@@ -112,6 +112,12 @@ Newest first. Copy the template.
 **Next task:** T0.0
 ```
 
+### 2026-12-19 | Question headlines use the mark | Claude | done
+
+**Did:** Headlines that ask a question now end in the drawn mark, on log in, sign up, privacy, the campaign list and the 404 page. Links that open something in place no longer show the browser's triangle. The links under the login buttons are evenly spaced.
+**Files:** `components/question.tsx`, `app/login/form.tsx`, `app/privacy/page.tsx`, `app/app/page.tsx`, `app/not-found.tsx`, `app/app/c/[id]/delete-campaign.tsx`, `app/globals.css`, `docs/design.md`
+**Tests:** typecheck, lint and 60 unit tests pass. Login, sign up, privacy and the campaign list looked at in the browser. Browser tests not run, and the delete campaign link not looked at.
+
 ### 2026-12-19 | GitHub and Google login | Claude | done
 
 **Did:** Sign up asks for the site, then continues with GitHub or Google. `/auth/callback` finishes the login, counts Sled's own signup and makes the first campaign. The secret-key sign up that confirmed any email is gone.
