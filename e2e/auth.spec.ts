@@ -1,51 +1,80 @@
-// A4 to A7: email and password sign up, log in, wrong password, log out.
+// A4 to A8: sign up and log in with GitHub or Google, and passwords for older
+// accounts. GitHub and Google cannot be automated, so these stop where the
+// browser leaves for them. Coming back is checked by hand (docs/auth-setup.md).
 import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 
-test.describe.configure({ mode: "serial" });
-
 const email = `sled-e2e-auth-${randomUUID().slice(0, 8)}@example.com`;
 const password = randomUUID();
+let userId: string | undefined;
 
-test.afterAll(async () => {
-  const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
-    auth: { persistSession: false },
-  });
-  const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
-  const user = data?.users.find((u) => u.email === email);
-  if (user) await admin.auth.admin.deleteUser(user.id);
+const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+  auth: { persistSession: false },
 });
 
-async function fill(page: Page, path: "/login" | "/signup", pass: string) {
-  await page.goto(path);
-  if (path === "/signup") await page.getByLabel("Your site").fill("myapp.com");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(pass);
-  await page.getByRole("button", { name: path === "/login" ? "Log in" : "Create account" }).click();
+test.describe.configure({ mode: "serial" });
+test.beforeAll(async () => {
+  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  if (error) throw error;
+  userId = data.user.id;
+});
+test.afterAll(async () => {
+  if (userId) await admin.auth.admin.deleteUser(userId);
+});
+
+/** Presses a button that leaves for GitHub or Google, and returns the address it leaves for. */
+async function leaveWith(page: Page, name: "GitHub" | "Google") {
+  await page.route("**/auth/v1/authorize**", (route) => route.fulfill({ body: "left Sled" }));
+  await page.getByRole("button", { name: `Continue with ${name}` }).click();
+  await page.waitForURL("**/auth/v1/authorize**");
+  return new URL(page.url()).searchParams;
 }
 
-test("A4: bad input shows a message for each field", async ({ page }) => {
+async function logIn(page: Page, withPassword: string) {
+  await page.goto("/login");
+  await page.getByText("Log in with a password").click();
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(withPassword);
+  await page.getByRole("button", { name: "Log in" }).click();
+}
+
+test("A4: sign up needs a real site address, and keeps what was typed", async ({ page }) => {
   await page.goto("/signup");
-  await page.getByLabel("Email").fill("not-an-email");
-  await page.getByLabel("Password").fill("short");
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByText("doesn't look like an email address")).toBeVisible();
-  await expect(page.getByText("Use at least 8 characters.")).toBeVisible();
-  await expect(page.getByText("Add your project's address")).toBeVisible();
+  await page.getByLabel("Your site").fill("myapp");
+  await page.getByRole("button", { name: "Continue with GitHub" }).click();
+  await expect(page.getByText("Use a full web address")).toBeVisible();
+  await expect(page.getByLabel("Your site")).toHaveValue("myapp");
+  await expect(page.getByLabel("Password")).toHaveCount(0);
 });
 
-test("A5: sign up goes straight to the code, with no email to confirm", async ({ page }) => {
-  await fill(page, "/signup", password);
-  await expect(page).toHaveURL(/\/app\/c\/[0-9a-f-]{36}\/setup$/);
-  await expect(page.getByRole("heading", { name: "Two things to paste." })).toBeVisible();
-  await expect(page.getByText("In the <head> of every page")).toBeVisible();
-  await page.getByRole("radio", { name: "Next.js" }).check();
-  await expect(page.getByText("In app/layout.tsx")).toBeVisible();
+test("A5: sign up goes to the chosen provider and remembers the site", async ({ page, baseURL }) => {
+  await page.goto("/signup");
+  await page.getByLabel("Your site").fill("myapp.com");
+  const params = await leaveWith(page, "Google");
+  expect(params.get("provider")).toBe("google");
+  expect(params.get("redirect_to")).toBe(`${baseURL}/auth/callback`);
 
+  const cookies = await page.context().cookies(`${baseURL}/auth/callback`);
+  const pending = cookies.find((cookie) => cookie.name === "sled_pending_signup");
+  expect(pending?.httpOnly).toBe(true);
+  expect(decodeURIComponent(pending!.value)).toContain("myapp.com");
+});
+
+test("A6: log in goes to the chosen provider", async ({ page }) => {
+  await page.goto("/login");
+  expect((await leaveWith(page, "GitHub")).get("provider")).toBe("github");
+});
+
+test("A7: an older account's password works, a wrong one does not", async ({ page }) => {
+  await logIn(page, "not-the-password");
+  await expect(page.getByText("Wrong email or password.")).toBeVisible();
+
+  await logIn(page, password);
+  await expect(page).toHaveURL(/\/app(\/new)?$/);
   // Signed in, the login page sends you back to the app.
   await page.goto("/login");
-  await expect(page).toHaveURL(/\/app$/);
+  await expect(page).toHaveURL(/\/app(\/new)?$/);
 
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -53,16 +82,10 @@ test("A5: sign up goes straight to the code, with no email to confirm", async ({
   await expect(page).toHaveURL(/\/login$/);
 });
 
-test("A6: the same email cannot sign up twice", async ({ page }) => {
-  await fill(page, "/signup", password);
-  await expect(page.getByText("There's already an account with this email.")).toBeVisible();
-});
-
-test("A7: a wrong password is refused, the right one logs in", async ({ page }) => {
-  await fill(page, "/login", "not-the-password");
-  await expect(page.getByText("Wrong email or password.")).toBeVisible();
-  await expect(page).toHaveURL(/\/login$/);
-
-  await fill(page, "/login", password);
-  await expect(page).toHaveURL(/\/app$/);
+test("A8: cancelling, or a made-up code, comes back to the login page", async ({ page }) => {
+  for (const path of ["/auth/callback?error=access_denied", "/auth/callback?code=made-up"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/login\?problem=1$/);
+    await expect(page.getByText("That login didn't finish.")).toBeVisible();
+  }
 });

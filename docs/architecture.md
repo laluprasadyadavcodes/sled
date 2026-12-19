@@ -9,7 +9,7 @@ Last updated: 17 December 2026
 | App and API | Next.js (App Router), TypeScript | One project for pages and endpoints |
 | Styling | Tailwind CSS, with shadcn/ui for forms and tables | Little custom code |
 | Database | Supabase Postgres | Counting is simple SQL |
-| Login | Supabase Auth, email and password | Works for everyone with no setup. Accounts are made confirmed on the server, so no email has to arrive |
+| Login | Supabase Auth with GitHub and Google | They have already checked the email, so Sled sends none. Set up in `auth-setup.md`. Older accounts can still use their password |
 | Tracking script | One plain JavaScript file | It runs on other people's sites, so it must stay tiny |
 | Hosting | Vercel | Push to GitHub and it deploys |
 | Landing motion | CSS, the View Transitions API and small components | No animation library needed |
@@ -49,7 +49,7 @@ app/
   page.tsx                    landing page
   login/page.tsx              email and password log in
   signup/page.tsx             make an account
-  login/actions.ts            log in and sign up (server)
+  login/actions.ts            send people to GitHub or Google, password log in (server)
   app/page.tsx                list of campaigns
   app/new/page.tsx            create campaign
   app/c/[id]/page.tsx         dashboard for one campaign

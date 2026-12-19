@@ -38,12 +38,13 @@ Use two users, Asha and Ben.
 | A2 | Log in, refresh, close and reopen the browser | Still signed in |
 | A3 | Log out, then press Back | No private data appears after a refresh |
 
-| A4 | Sign up with a bad email or a password under 8 characters | A message for each field, no account |
-| A5 | Sign up with a new email | Straight into `/app`, no email to confirm. `/login` then sends you to `/app` |
-| A6 | Sign up again with the same email | "There's already an account with this email." |
-| A7 | Log in with a wrong password, then the right one | "Wrong email or password.", then into `/app` |
+| A4 | Sign up with a bad site address | A message, and nothing leaves for GitHub or Google |
+| A5 | Sign up with a site and Google | Leaves for Google, remembers the site, comes back to the setup page |
+| A6 | Log in with GitHub | Leaves for GitHub, comes back to `/app` |
+| A7 | Log in to an older account with a wrong password, then the right one | "Wrong email or password.", then into `/app` |
+| A8 | Press Cancel at GitHub or Google | Back on `/login` with a message |
 
-Test A2 by hand. A4 to A7 are in `e2e/auth.spec.ts`.
+Test A2 by hand, and the way back from GitHub and Google (`auth-setup.md`, step 4). The rest of A4 to A8 is in `e2e/auth.spec.ts`.
 
 ## Campaigns (C) and links (L)
 
