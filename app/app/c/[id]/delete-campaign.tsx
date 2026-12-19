@@ -10,9 +10,7 @@ export function DeleteCampaign({ id, name }: { id: string; name: string }) {
 
   return (
     <details className="max-w-[620px]">
-      <summary className="act content-center">
-        Delete this campaign
-      </summary>
+      <summary className="act">Delete this campaign</summary>
       <form
         className="mt-5 flex flex-col gap-6"
         onSubmit={(e) => {

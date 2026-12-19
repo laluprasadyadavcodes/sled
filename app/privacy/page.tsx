@@ -1,3 +1,4 @@
+import { Question } from "@/components/question";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 
@@ -64,7 +65,9 @@ export default function PrivacyPage() {
         </nav>
       </header>
       <main className="wrap pt-[4vh] pb-16">
-        <h1 className="big t1">What does Sled keep?</h1>
+        <h1 className="big t1">
+          <Question>What does Sled keep</Question>
+        </h1>
         <p className="mt-6 max-w-[34em] text-[20px]">
           As little as it needs to tell which post brought someone. This page covers Sled itself and the sites that use it.
         </p>

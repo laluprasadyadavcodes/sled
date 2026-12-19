@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { Question } from "@/components/question";
 import { listCampaigns } from "@/lib/data";
 
 export const metadata = { title: "Campaigns · Sled" };
@@ -22,7 +23,9 @@ async function Campaigns() {
   return (
     <div className="wrap pt-[2vh]">
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <h1 className="big t1">Which launch?</h1>
+        <h1 className="big t1">
+          <Question>Which launch</Question>
+        </h1>
         <Link href="/app/new" className="btn">
           New campaign
         </Link>
