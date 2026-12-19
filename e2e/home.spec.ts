@@ -47,6 +47,13 @@ test("a wrong address asks which page", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Which page?" })).toBeVisible();
 });
 
+test("the privacy page is linked from the home page", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Privacy" }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(page.getByRole("heading", { name: "What does Sled keep?" })).toBeVisible();
+});
+
 test("no code to paste is shown before signing up", async ({ page }) => {
   for (const path of ["/", "/login", "/signup"]) {
     await page.goto(path);

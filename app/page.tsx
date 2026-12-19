@@ -84,6 +84,11 @@ export default function Home() {
         </section>
       </main>
       <Ending />
+      <footer className="wrap py-8">
+        <Link href="/privacy" className="act">
+          Privacy: what does Sled keep?
+        </Link>
+      </footer>
     </>
   );
 }
