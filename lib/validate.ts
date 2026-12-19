@@ -18,6 +18,7 @@ export function checkCampaign(rawName: unknown, rawUrl: unknown) {
       const parsed = new URL(url);
       if (parsed.protocol !== "https:" && parsed.protocol !== "http:") throw new Error();
       if (!parsed.hostname.includes(".") && parsed.hostname !== "localhost") throw new Error();
+      if (parsed.username || parsed.password) throw new Error(); // an email address, not a site
       url = parsed.toString();
     } catch {
       errors.url = "Use a full web address that starts with https://, such as https://myapp.com.";
@@ -34,6 +35,16 @@ export function withScheme(raw: unknown): string {
   const url = typeof raw === "string" ? raw.trim() : "";
   if (!url || /^[a-z][a-z0-9+.-]*:\/\//i.test(url)) return url;
   return `${/^localhost(:|\/|$)/i.test(url) ? "http" : "https"}://${url}`;
+}
+
+/** The site typed at sign up: its address, and its host as the first campaign's name. */
+export function checkSite(raw: unknown) {
+  const url = withScheme(raw);
+  let name = "My site"; // if the address is bad, checkCampaign says so
+  try {
+    name = new URL(url).host.replace(/^www\./, "").slice(0, 80) || name;
+  } catch {}
+  return checkCampaign(name, url);
 }
 
 export function checkPlace(raw: unknown) {

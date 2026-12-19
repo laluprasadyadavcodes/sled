@@ -1,31 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useActionState, useEffect, useId, useState } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { SLED_CAMPAIGN_ID } from "@/lib/self-tracking";
-import { MIN_PASSWORD } from "@/lib/validate";
-import { logIn, signUp, type LoginFormState, type Mode } from "./actions";
+import { continueWith, logIn, type LoginFormState, type Mode, type ProviderFormState } from "./actions";
 
 const COPY = {
   login: {
     title: "Which account was it?",
     intro: "Log in to see which posts brought people since you were last here.",
-    button: "Log in",
-    busy: "Logging in…",
-    passwordHint: undefined,
-    autocomplete: "current-password",
     switchText: "New to Sled?",
     switchLink: { href: "/signup", label: "Create an account" },
   },
   signup: {
     title: "Which site is it for?",
-    intro: "Next, we show you what to add to your site and where. There is no email to confirm.",
-    button: "Create account",
-    busy: "Creating your account…",
-    passwordHint: `At least ${MIN_PASSWORD} characters.`,
-    autocomplete: "new-password",
+    intro: "Next, we show you what to add to your site and where. There is no password to make up.",
     switchText: "Already have an account?",
     switchLink: { href: "/login", label: "Log in" },
   },
@@ -33,6 +25,7 @@ const COPY = {
 
 /** The whole log-in or sign-up screen. */
 export function AuthScreen({ mode }: { mode: Mode }) {
+  const copy = COPY[mode];
   return (
     <>
       <header className="nav wrap">
@@ -43,12 +36,100 @@ export function AuthScreen({ mode }: { mode: Mode }) {
       </header>
       <main className="wrap grid gap-x-16 gap-y-10 pt-[4vh] pb-16 lg:grid-cols-2">
         <div>
-          <h1 className="big t1">{COPY[mode].title}</h1>
-          <p className="mt-6 max-w-[26em] text-[20px]">{COPY[mode].intro}</p>
+          <h1 className="big t1">{copy.title}</h1>
+          <p className="mt-6 max-w-[26em] text-[20px]">{copy.intro}</p>
         </div>
-        <LoginForm mode={mode} />
+        <div className="flex max-w-[620px] flex-col gap-8 lg:pt-3">
+          <Suspense>
+            <CameBackWithProblem />
+          </Suspense>
+          <ProviderForm mode={mode} />
+          {mode === "login" && <PasswordForm />}
+          <p>
+            {copy.switchText}{" "}
+            <Link href={copy.switchLink.href} className="act">
+              {copy.switchLink.label}
+            </Link>
+          </p>
+          <p>
+            <Link href="/privacy" className="act">
+              What does Sled keep?
+            </Link>
+          </p>
+        </div>
       </main>
     </>
+  );
+}
+
+/** /auth/callback sends people here when the login did not finish. */
+function CameBackWithProblem() {
+  if (!useSearchParams().has("problem")) return null;
+  return <FormError>That login didn&apos;t finish. Try again.</FormError>;
+}
+
+function FormError({ children }: { children: React.ReactNode }) {
+  return (
+    <p role="alert">
+      <span className="hl font-semibold">{children}</span>
+    </p>
+  );
+}
+
+function ProviderForm({ mode }: { mode: Mode }) {
+  const [state, action, pending] = useActionState<ProviderFormState, FormData>(continueWith.bind(null, mode), {});
+  const tracking = useSledTracking(mode);
+
+  return (
+    <form action={action} className="flex flex-col gap-7" noValidate>
+      {tracking && (
+        <>
+          <input type="hidden" name="sled_visitor" value={tracking.visitor} />
+          <input type="hidden" name="sled_ref" value={tracking.ref} />
+        </>
+      )}
+      {mode === "signup" && (
+        <Field
+          label="Your site"
+          name="url"
+          inputMode="url"
+          autoComplete="url"
+          autoCapitalize="none"
+          placeholder="myapp.com"
+          defaultValue={state.url}
+          error={state.errors?.url}
+        />
+      )}
+      {state.errors?.form && <FormError>{state.errors.form}</FormError>}
+      <div className="flex flex-wrap gap-4">
+        <button type="submit" name="provider" value="github" className="btn" disabled={pending}>
+          Continue with GitHub
+        </button>
+        <button type="submit" name="provider" value="google" className="btn" disabled={pending}>
+          Continue with Google
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** For accounts made before GitHub and Google. Closed until asked for. */
+function PasswordForm() {
+  const [state, action, pending] = useActionState<LoginFormState, FormData>(logIn, {});
+  const errors = state.errors ?? {};
+
+  return (
+    <details>
+      <summary className="act">Log in with a password</summary>
+      <form action={action} className="mt-6 flex flex-col gap-7" noValidate>
+        <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={state.email} error={errors.email} />
+        <Field label="Password" name="password" type="password" autoComplete="current-password" error={errors.password} />
+        {errors.form && <FormError>{errors.form}</FormError>}
+        <button type="submit" className="btn self-start" disabled={pending}>
+          {pending ? "Logging in…" : "Log in"}
+        </button>
+      </form>
+    </details>
   );
 }
 
@@ -59,14 +140,17 @@ function Field({
   ...input
 }: { label: string; name: string; error?: string; hint?: string } & React.ComponentProps<"input">) {
   const note = error ?? hint;
-  const noteId = `${input.name}-note`;
+  // Not the field's name: Next.js keeps the last screen hidden in the page, and
+  // two fields with one id would send a click on the label to the hidden one.
+  const id = useId();
+  const noteId = `${id}-note`;
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={input.name} className="font-semibold">
+      <label htmlFor={id} className="font-semibold">
         {label}
       </label>
       <input
-        id={input.name}
+        id={id}
         className="field"
         aria-invalid={!!error}
         aria-describedby={note ? noteId : undefined}
@@ -77,64 +161,6 @@ function Field({
           {error ? <span className="hl font-semibold">{error}</span> : note}
         </p>
       )}
-    </div>
-  );
-}
-
-function LoginForm({ mode }: { mode: Mode }) {
-  const [state, action, pending] = useActionState<LoginFormState, FormData>(
-    mode === "login" ? logIn : signUp,
-    {},
-  );
-  const errors = state.errors ?? {};
-  const copy = COPY[mode];
-  const tracking = useSledTracking(mode);
-
-  return (
-    <div className="flex max-w-[620px] flex-col gap-8 lg:pt-3">
-      <form action={action} className="flex flex-col gap-7" noValidate>
-        {tracking && (
-          <>
-            <input type="hidden" name="sled_visitor" value={tracking.visitor} />
-            <input type="hidden" name="sled_ref" value={tracking.ref} />
-          </>
-        )}
-        {mode === "signup" && (
-          <Field
-            label="Your site"
-            name="url"
-            inputMode="url"
-            autoComplete="url"
-            autoCapitalize="none"
-            placeholder="myapp.com"
-            defaultValue={state.url}
-            error={errors.url}
-          />
-        )}
-        <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={state.email} error={errors.email} />
-        <Field
-          label="Password"
-          name="password"
-          type="password"
-          autoComplete={copy.autocomplete}
-          error={errors.password}
-          hint={copy.passwordHint}
-        />
-        {errors.form && (
-          <p role="alert">
-            <span className="hl font-semibold">{errors.form}</span>
-          </p>
-        )}
-        <button type="submit" className="btn self-start" disabled={pending}>
-          {pending ? copy.busy : copy.button}
-        </button>
-      </form>
-      <p>
-        {copy.switchText}{" "}
-        <Link href={copy.switchLink.href} className="act">
-          {copy.switchLink.label}
-        </Link>
-      </p>
     </div>
   );
 }

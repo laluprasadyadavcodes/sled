@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkCampaign, checkCredentials, checkPlace, isUuid, withScheme } from "./validate";
+import { checkCampaign, checkCredentials, checkSite, checkPlace, isUuid, withScheme } from "./validate";
 
 describe("checkCampaign (C1, C2)", () => {
   it("accepts a name and https address", () => {
@@ -88,5 +88,14 @@ describe("withScheme", () => {
   });
   it("does not make a script address valid", () => {
     expect(checkCampaign("X", withScheme("javascript:alert(1)")).ok).toBe(false);
+  });
+});
+
+describe("checkSite", () => {
+  it("names the campaign after the site", () => {
+    expect(checkSite("www.myapp.com/x")).toEqual({ ok: true, value: { name: "myapp.com", url: "https://www.myapp.com/x" } });
+  });
+  it.each([[""], [undefined], ["myapp"], ["javascript:alert(1)"], ["me@gmail.com"]])("refuses %j", (raw) => {
+    expect(checkSite(raw).ok).toBe(false);
   });
 });

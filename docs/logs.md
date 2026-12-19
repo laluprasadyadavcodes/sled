@@ -55,7 +55,7 @@ Status words: `todo`, `doing`, `blocked`, `done`.
 | T7.5 Final render (Owner and agent) | todo | | |
 | T7.6 Scroll build | done | Claude | 2026-12-17: Blender scene, owner to review |
 | T8.1 Rate limiting | todo | | |
-| T8.2 Privacy and help (Owner and agent) | todo | | |
+| T8.2 Privacy and help (Owner and agent) | in progress | | Privacy page written, help page still to do |
 | T8.3 Alerts, backups, terms | todo | | |
 | T8.4 Public launch (Owner) | todo | | |
 
@@ -77,6 +77,7 @@ Newest first. The newest decision wins over older text in other files.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-19 | New accounts use GitHub or Google. Passwords only for older accounts. Email codes are parked on `email-codes-auth` | Owner. Yahoo offers no app password and there is no other sender yet |
 | 2026-12-17 | The landing hero is a 3D scene built in Blender (`design/thread3d.py`), rendered as frames and played on a canvas tied to scroll. Replaces the three.js plan | Owner wants real 3D, made in Blender. Frames keep the lighting and shadows that a browser cannot match |
 | 2026-12-17 | Email and password login replaces GitHub. Sign up makes the account already confirmed with the secret key, then logs in. The local test-account button is gone | Owner's request. Supabase's built-in email sender only reaches the project's team, so confirmation emails would never arrive. Trade-off: an address is not proven to belong to the person, and there is no password reset yet |
 | 2026-12-17 | (Replaced, see above) A local-only "Use the test account" button on the login page | The owner could not test anything while GitHub login was off. It refuses to run in production |
@@ -110,6 +111,13 @@ Newest first. Copy the template.
 **Next agent should know:** traps, shortcuts, unfinished edges
 **Next task:** T0.0
 ```
+
+### 2026-12-19 | GitHub and Google login | Claude | done
+
+**Did:** Sign up asks for the site, then continues with GitHub or Google. `/auth/callback` finishes the login, counts Sled's own signup and makes the first campaign. The secret-key sign up that confirmed any email is gone.
+**Files:** `app/login/`, `app/auth/callback/route.ts`, `lib/pending-signup.ts`, `lib/validate.ts`, `docs/auth-setup.md`, `e2e/auth.spec.ts`
+**Checked:** On localhost with real accounts: GitHub made a new account and campaign, Google logged in to an older account. A new account through Google has not been tried.
+**Problems:** Google shows the Supabase address instead of "Sled" until Sled has its own domain. No password reset for older accounts.
 
 ### 2026-12-18 22:55 | Landing scroll motion and clearer setup | Claude | done
 
